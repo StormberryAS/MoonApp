@@ -14,6 +14,8 @@
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:background="@drawable/widget_background"
     android:clipToOutline="true"
     android:paddingStart="8dp"
@@ -26,6 +28,8 @@
         android:id="@+id/content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:visibility="invisible"
         android:gravity="center_vertical"
         android:importantForAccessibility="noHideDescendants"
@@ -35,6 +39,8 @@
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:gravity="center"
             android:orientation="vertical">
 
@@ -57,6 +63,8 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:gravity="center_vertical"

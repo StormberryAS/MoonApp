@@ -11,6 +11,8 @@
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:background="@drawable/widget_background"
     android:clipToOutline="true"
     android:padding="10dp"
@@ -19,18 +21,23 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:importantForAccessibility="noHideDescendants"
         android:orientation="vertical">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:gravity="center_vertical"
             android:baselineAligned="false"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/place"
+                style="@style/Widget.MoonApp.Text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -43,6 +50,7 @@
 
             <TextView
                 android:id="@+id/date"
+                style="@style/Widget.MoonApp.Text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
@@ -56,6 +64,8 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:layout_marginTop="4dp"
             android:layout_weight="1"
             android:gravity="center_vertical"
@@ -65,6 +75,8 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:gravity="center"
                 android:orientation="vertical">
 
@@ -80,6 +92,7 @@
 
                 <TextView
                     android:id="@+id/percent"
+                    style="@style/Widget.MoonApp.Text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/inter_semibold"
@@ -93,11 +106,14 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:layout_marginStart="12dp"
                 android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/polar"
+                    style="@style/Widget.MoonApp.Text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="3dp"
@@ -112,6 +128,8 @@
                     android:id="@+id/row_rise"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:gravity="center_vertical"
                     android:baselineAligned="false"
                     android:orientation="horizontal">
@@ -136,6 +154,8 @@
                     android:id="@+id/row_transit"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:layout_marginTop="3dp"
                     android:gravity="center_vertical"
                     android:baselineAligned="false"
@@ -161,6 +181,8 @@
                     android:id="@+id/row_set"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:layout_marginTop="3dp"
                     android:gravity="center_vertical"
                     android:baselineAligned="false"
@@ -186,6 +208,8 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
@@ -194,6 +218,8 @@
                     android:id="@+id/phase1"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:gravity="center_vertical"
                     android:baselineAligned="false"
                     android:orientation="horizontal">
@@ -215,6 +241,8 @@
                     android:id="@+id/phase2"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:layout_marginTop="3dp"
                     android:gravity="center_vertical"
                     android:baselineAligned="false"
@@ -237,6 +265,8 @@
                     android:id="@+id/phase3"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:layout_marginTop="3dp"
                     android:gravity="center_vertical"
                     android:baselineAligned="false"
@@ -259,6 +289,8 @@
                     android:id="@+id/phase4"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:layout_marginTop="3dp"
                     android:gravity="center_vertical"
                     android:baselineAligned="false"

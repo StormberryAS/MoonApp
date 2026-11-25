@@ -21,6 +21,7 @@ import java.time.ZoneId
  * principal phases from [MoonPhase.nextPhases].
  */
 data class WidgetState(
+    /** The city only, from [WidgetText.placeName]; never typed coordinates. */
     val placeLabel: String,
     val zone: ZoneId,
     /** The place's zone is not the phone's, so the times are not on the phone's clock. */
@@ -64,7 +65,7 @@ object WidgetModel {
         val times = MoonCalc.times(today, latDeg, lonDeg, zone)
         val kind = MoonCalc.dayKind(today, latDeg, lonDeg, zone)
         return WidgetState(
-            placeLabel = placeLabel,
+            placeLabel = WidgetText.placeName(placeLabel),
             zone = zone,
             zoneDiffers = zone.id != deviceZone.id,
             today = today,

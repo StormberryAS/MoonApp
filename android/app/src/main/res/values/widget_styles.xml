@@ -3,11 +3,27 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <!--
+      The base of every widget text (2.0.0, Marcos 2026-11-18): a soft dark shadow, because the
+      panel is only 70 per cent opaque and the text can sit on a bright wallpaper. Every widget
+      TextView takes this style, directly or as the parent of its own. A view group cuts each
+      child's drawing at the child's bounds by default, which cut the shadow under a descender
+      ("Last quarter"), so the widget layouts set clipChildren and clipToPadding to false on every
+      ViewGroup: the shadow is then not cut off, and no text view needs extra height
+      (WidgetLayoutTest checks it).
+    -->
+    <style name="Widget.MoonApp.Text" parent="">
+        <item name="android:shadowColor">#B3000000</item>
+        <item name="android:shadowRadius">3</item>
+        <item name="android:shadowDx">0</item>
+        <item name="android:shadowDy">1</item>
+    </style>
+
+    <!--
       One row of the 2x1 widget and of the large widget's compact arrangement: shares the height,
       shrinks from 12sp to 8dp where space is short. The floor is in dp, not sp, so a large font
       size shrinks the row to fit instead of clipping it (at font scale 2.0, 9sp would be 18dp).
     -->
-    <style name="Widget.MoonApp.MediumRow" parent="">
+    <style name="Widget.MoonApp.MediumRow" parent="@style/Widget.MoonApp.Text">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">0dp</item>
         <item name="android:layout_weight">1</item>
@@ -30,7 +46,7 @@
       always share one text size (Marcos, 2026-10-30), from 12sp down to 8dp where space is short.
       MoonWidgets sets maxLines to the number of rows, so a long row shrinks instead of wrapping.
     -->
-    <style name="Widget.MoonApp.MediumRows" parent="">
+    <style name="Widget.MoonApp.MediumRows" parent="@style/Widget.MoonApp.Text">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">match_parent</item>
         <item name="android:gravity">center_vertical|start</item>
@@ -52,7 +68,7 @@
       The hint a widget shows until its first render, "Open MoonApp once to start the widget."
       (1.0.8). Fills the widget, centred, and shrinks to fit the 1x1 (down to 7dp).
     -->
-    <style name="Widget.MoonApp.Hint" parent="">
+    <style name="Widget.MoonApp.Hint" parent="@style/Widget.MoonApp.Text">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">match_parent</item>
         <item name="android:gravity">center</item>
@@ -72,7 +88,7 @@
       font size (at font scale 1.3, 13sp "100%" is about 46 dp wide). Before Android 8 (no
       autosize) it stays 13sp.
     -->
-    <style name="Widget.MoonApp.Percent" parent="">
+    <style name="Widget.MoonApp.Percent" parent="@style/Widget.MoonApp.Text">
         <item name="android:layout_width">48dp</item>
         <item name="android:layout_height">18dp</item>
         <item name="android:fontFamily">@font/inter_semibold</item>
@@ -92,7 +108,7 @@
       A time label of the large widget ("Moonrise"); the accent colour is set per row. The time
       beside it keeps its full width; at a large font size the label gives way with an ellipsis.
     -->
-    <style name="Widget.MoonApp.TimeLabel" parent="">
+    <style name="Widget.MoonApp.TimeLabel" parent="@style/Widget.MoonApp.Text">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
@@ -104,7 +120,7 @@
     </style>
 
     <!-- A time of the large widget ("18:42"). -->
-    <style name="Widget.MoonApp.TimeValue" parent="">
+    <style name="Widget.MoonApp.TimeValue" parent="@style/Widget.MoonApp.Text">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginStart">8dp</item>
@@ -117,7 +133,7 @@
     </style>
 
     <!-- A phase name on the large widget ("First quarter"); ends in an ellipsis rather than clip. -->
-    <style name="Widget.MoonApp.PhaseLabel" parent="">
+    <style name="Widget.MoonApp.PhaseLabel" parent="@style/Widget.MoonApp.Text">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:maxLines">1</item>
@@ -129,7 +145,7 @@
     </style>
 
     <!-- A phase date on the large widget ("Thu 12 Nov"); ends in an ellipsis rather than clip. -->
-    <style name="Widget.MoonApp.PhaseDate" parent="">
+    <style name="Widget.MoonApp.PhaseDate" parent="@style/Widget.MoonApp.Text">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:maxLines">1</item>

@@ -110,4 +110,29 @@ class WidgetLayoutTest {
             assertEquals(preview, null, xml("layout/$preview.xml").byId("hint"))
         }
     }
+
+    /**
+     * Every widget text has a soft shadow (Widget.MoonApp.Text). A view group cuts each child's
+     * drawing at the child's bounds by default, and that cut the shadow under a descender ("Last
+     * quarter" in the compact large widget, whose rows are about 35 px high). No layout adds height
+     * for it (that would change the size the arrangements need, LargeLayout); instead no view group
+     * of any widget layout clips its children to their bounds or to its padding, so the shadow
+     * reaches the panel's own padding.
+     */
+    @Test fun `no widget layout clips a text shadow`() {
+        val layouts = res("layout").listFiles().orEmpty().filter { it.name.startsWith("widget_") && it.extension == "xml" }
+        assertTrue("no widget layouts found", layouts.size >= 8)
+        for (f in layouts) {
+            val root = xml("layout/${f.name}")
+            val groups = root.all().filter { it.tagName == "LinearLayout" || it.tagName == "FrameLayout" }
+            assertTrue(f.name, groups.isNotEmpty())
+            for (g in groups) {
+                assertEquals("${f.name} ${g.tagName} ${g.getAttribute("android:id")}", "false", g.getAttribute("android:clipChildren"))
+                assertEquals("${f.name} ${g.tagName} ${g.getAttribute("android:id")}", "false", g.getAttribute("android:clipToPadding"))
+            }
+            // Only these view groups: a RelativeLayout, GridLayout or other group would need the same.
+            val others = root.all().filter { it.tagName.endsWith("Layout") && it.tagName != "LinearLayout" && it.tagName != "FrameLayout" }
+            assertEquals(f.name, emptyList<String>(), others.map { it.tagName })
+        }
+    }
 }

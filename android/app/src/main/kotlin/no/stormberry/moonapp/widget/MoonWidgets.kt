@@ -68,14 +68,16 @@ object MoonWidgets {
     /** One refresh at a time: a reboot can deliver three provider updates and a resume together. */
     private val lock = Any()
 
-    // The app's palette (ui/Theme.kt), as the widget's labels use it.
+    // The widget palette: the same values as res/values/colors.xml (the layouts read them there, the
+    // spans below here), lightened for the 70 per cent panel (2.0.0). WidgetColoursTest fails if
+    // these and the resource values differ, or if one drops below 4.6 to 1 on the panel.
     private const val TEXT_PRIMARY = 0xFFE8EEFF.toInt()
     private const val SILVER = 0xFFC8D8F0.toInt()
-    private const val BLUE = 0xFF7B9FD4.toInt()
-    private const val VIOLET = 0xFF9B7FD4.toInt()
-    private const val TEAL = 0xFF4FC3F7.toInt()
-    private const val NEW_MOON = 0xFFB0B8D4.toInt()
-    private const val SOFT = 0xFFA9B7DA.toInt()
+    private const val BLUE = 0xFFB4C8E7.toInt()
+    private const val VIOLET = 0xFFCEC1EA.toInt()
+    private const val TEAL = 0xFF79D2F9.toInt()
+    private const val NEW_MOON = 0xFFC1C6DB.toInt()
+    private const val SOFT = 0xFFBBC7E2.toInt()
 
     // ------------------------------------------------------------------ entry points
 

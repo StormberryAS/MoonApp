@@ -14,14 +14,25 @@
 
     <!--
       The home screen widgets (1.0.8): the app's palette from ui/Theme.kt, which the RemoteViews
-      layouts cannot read. The panel is the background at 95 per cent opacity (decision D2).
+      layouts cannot read, with the labels lightened for the panel below (2.0.0, Marcos 2026-11-19).
+      The panel is the background at 70 per cent opacity (alpha B3), so the home wallpaper shows
+      through. The worst case is a plain white wallpaper: the panel over pure white is #505257
+      (79.5, 81.6, 87.2 of 255). Every widget text colour below reaches at least 4.6 to 1 (WCAG)
+      against that composite and against the panel over pure black, and keeps its hue: lavender,
+      blue, purple and cyan only gain lightness, as little as the rule needs. WidgetColoursTest
+      parses this file and the colours MoonWidgets.kt uses, and fails if any text colour drops
+      below 4.6 to 1 on either, or if the two disagree. The widget text styles also add a soft dark
+      shadow. widget_border is a hairline, not text; widget_silver and widget_new_moon are the polar
+      labels, which MoonWidgets.kt sets in code.
     -->
-    <color name="widget_panel">#F2050810</color>
+    <color name="widget_panel">#B3050810</color>
     <color name="widget_text_primary">#E8EEFF</color>
-    <color name="widget_text_soft">#A9B7DA</color>
-    <color name="widget_text_secondary">#7B8FC4</color>
+    <color name="widget_text_soft">#BBC7E2</color>
+    <color name="widget_text_secondary">#BCC7E1</color>
     <color name="widget_border">#12FFFFFF</color>
-    <color name="widget_blue">#7B9FD4</color>
-    <color name="widget_violet">#9B7FD4</color>
-    <color name="widget_teal">#4FC3F7</color>
+    <color name="widget_blue">#B4C8E7</color>
+    <color name="widget_violet">#CEC1EA</color>
+    <color name="widget_teal">#79D2F9</color>
+    <color name="widget_silver">#C8D8F0</color>
+    <color name="widget_new_moon">#C1C6DB</color>
 </resources>

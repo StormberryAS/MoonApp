@@ -1,5 +1,6 @@
 package no.stormberry.moonapp.widget
 
+import no.stormberry.moonapp.cities.CityTable
 import no.stormberry.moonapp.lunar.LunarDayKind
 import no.stormberry.moonapp.lunar.MoonPhase
 import no.stormberry.moonapp.lunar.MoonPhase.PrincipalPhase
@@ -44,6 +45,66 @@ class WidgetTextTest {
             MoonPhase.PhaseEvent(PrincipalPhase.FIRST_QUARTER, LocalDate.parse("2026-11-27"), Instant.parse("2026-11-27T13:00:00Z")),
         ),
     )
+
+    @Test fun `the widgets name a catalogue place by its city only`() {
+        assertEquals("Oslo", WidgetText.placeName("Oslo, Norway"))
+        assertEquals("Tromsø", WidgetText.placeName("Tromsø, Norway"))
+        assertEquals("Portland", WidgetText.placeName("Portland, Oregon, United States"))
+        assertEquals("Bergen", WidgetText.placeName("Bergen"))
+        assertEquals("Oslo", WidgetText.placeName("  Oslo ,  Norway  "))
+        assertEquals("Oslo", WidgetText.placeName("  Oslo  "))
+        // Nothing before the comma: the label is kept rather than shown empty.
+        assertEquals(", Norway", WidgetText.placeName(", Norway"))
+    }
+
+    @Test fun `a place typed as coordinates is never shown as numbers`() {
+        for (label in listOf(
+            "59.9139°, 10.7522°", "-33.8688°, 151.2093°", "59,9139°, 10,7522°", " 0.0000°, -0.1000° ",
+            "\u221233.8688°, 151.2093°",
+        )) {
+            assertEquals(label, "Your coordinates", WidgetText.placeName(label))
+        }
+        // The label is written in the phone's language when the place is typed, so its digits,
+        // decimal sign and minus sign follow that language: none of them may reach the widget.
+        for (tag in listOf("ar-EG", "fa", "mr", "bn", "my", "nb-NO", "en-GB")) {
+            val label = "%.4f°, %.4f°".format(Locale.forLanguageTag(tag), -59.9139, 10.7522)
+            assertEquals("$tag $label", "Your coordinates", WidgetText.placeName(label))
+        }
+        assertTrue(
+            "the Arabic label must exercise non-ASCII digits",
+            "%.4f°".format(Locale.forLanguageTag("ar-EG"), 59.9139).none { it in '0'..'9' },
+        )
+        assertEquals("Your coordinates", WidgetText.placeName("Your coordinates"))
+        // A city name with digits is not coordinates.
+        assertEquals("Area 51", WidgetText.placeName("Area 51, Nevada"))
+    }
+
+    @Test fun `every catalogue place keeps a name and is never taken for coordinates`() {
+        val tsv = generateSequence(File("").absoluteFile) { it.parentFile }
+            .map { File(it, "data/cities.tsv") }
+            .firstOrNull { it.isFile }
+            ?: error("data/cities.tsv not found; the copyCityData task keeps it in sync")
+        val cities = tsv.reader().use { CityTable.parse(it) }.cities
+        assertTrue(cities.size > 20000)
+        for (c in cities) {
+            // The label the city picker stores for a catalogue place.
+            val name = WidgetText.placeName("${c.name}, ${c.country}")
+            assertEquals(c.name, c.name.substringBefore(',').trim(), name)
+            assertTrue(c.name, name.isNotEmpty() && name != WidgetText.YOUR_COORDINATES)
+        }
+    }
+
+    @Test fun `the state and the spoken description carry the city only`() {
+        val now = Instant.parse("2026-10-30T12:00:00Z")
+        val city = WidgetModel.build(now, "Oslo, Norway", 59.9139, 10.7522, "Europe/Oslo", oslo)
+        assertEquals("Oslo", city.placeLabel)
+        assertTrue(WidgetText.describeSmall(city).startsWith("Oslo: "))
+        assertFalse(WidgetText.describeLarge(city).contains("Norway"))
+        val typed = WidgetModel.build(now, "59.9139°, 10.7522°", 59.9139, 10.7522, "Europe/Oslo", oslo)
+        assertEquals("Your coordinates", typed.placeLabel)
+        assertTrue(WidgetText.describeMedium(typed).startsWith("Your coordinates: "))
+        assertFalse(WidgetText.describeMedium(typed).contains("59"))
+    }
 
     @Test fun `percent at both ends`() {
         assertEquals("0%", WidgetText.percent(0))
