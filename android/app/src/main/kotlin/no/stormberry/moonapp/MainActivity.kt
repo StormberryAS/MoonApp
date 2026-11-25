@@ -14,6 +14,7 @@ import no.stormberry.moonapp.alarm.RingActivity
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import android.graphics.Color as AndroidColor
@@ -23,6 +24,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Surface
@@ -80,6 +82,13 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
 
+        // Round 8, M5. With no soft-input mode set, and a Compose root that is not a scroll view,
+        // Android PANS the whole window when the keyboard opens: the screen, padding included,
+        // slides up under the status bar, and its first lines sit behind the clock.
+        // ADJUST_RESIZE hands the keyboard to the app as an inset instead, and imePadding below
+        // shortens the content by it, so the top padding stays where it is.
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+
         // The Google Play build has no alarms and declares no POST_NOTIFICATIONS (BuildConfig.PLAY_BUILD
         // is a compile-time constant), so it neither asks for the permission nor starts any alarm code.
         if (!BuildConfig.PLAY_BUILD &&
@@ -101,7 +110,8 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier
                             .fillMaxSize()
                             .windowInsetsPadding(WindowInsets.systemBars)
-                            .consumeWindowInsets(WindowInsets.systemBars),
+                            .consumeWindowInsets(WindowInsets.systemBars)
+                            .imePadding(),
                     )
                 }
             }
