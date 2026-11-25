@@ -39,8 +39,8 @@ import java.time.ZoneId
  * is disabled in the manifest and enabled only while a widget is placed ([setEventReceiver]), so
  * with no widget the app is never started for a clock change. Nothing here
  * uses an exact alarm, a foreground service, a notification, a wake lock or a receiver registered
- * at run time, so the Play edition, which removes all of those, runs the same code: there is no
- * BuildConfig.PLAY_BUILD branch in this package.
+ * at run time. Both editions run the same code (since 2.0.0 the two editions differ only in
+ * package name, signing and versionCode).
  *
  * ### Never throws into a receiver
  *

@@ -7,10 +7,10 @@ import android.content.SharedPreferences
  * The chosen place: the city's name, its coordinates and its IANA zone (1.0.8: moved here
  * unchanged from alarm/AlarmCapability).
  *
- * It moved because the home screen widgets read it too, in both editions. Kept in the alarm
- * package, the Google Play build (which has no alarms) carried the alarm class AlarmCapability in
- * its dex once the place had two readers, and the Play kit's bundle check refuses any class from
- * no/stormberry/moonapp/alarm/. The storage itself is exactly as before, so nothing a user saved
+ * It moved because the home screen widgets read it too. In 1.0.8 the Google Play build had no
+ * alarms, and kept in the alarm package the place would have put the alarm class AlarmCapability in
+ * its dex. Since 2.0.0 both editions have the alarms; the place stays here because it is not an
+ * alarm's data. The storage itself is exactly as before, so nothing a user saved
  * moves or is lost: the same preferences file, the same keys, the same device-protected store and
  * the same one-time move out of the old credential-encrypted location.
  *

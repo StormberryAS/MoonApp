@@ -2,10 +2,14 @@
 # manifest rather than the source one. Regenerate with:
 #   aapt2 dump permissions app/build/outputs/apk/release/*.apk | grep uses-permission
 #
-# FOREGROUND_SERVICE_SPECIAL_USE replaced FOREGROUND_SERVICE_MEDIA_PLAYBACK on 2026-09-04:
+# FOREGROUND_SERVICE_SYSTEM_EXEMPTED replaced FOREGROUND_SERVICE_MEDIA_PLAYBACK on 2026-09-04:
 # an alarm is not media playback, and mediaPlayback invites a Play review rejection.
 # DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION is injected by androidx.core, is signature-level
 # and app-private. It is expected; it is listed so a diff against the APK comes back clean.
+#
+# Since 2.0.0 this is also the Google Play edition's list: tools/check-play-bundle.sh compares
+# the Play bundle with it after reading no.stormberry.moonapp.play.DYNAMIC_RECEIVER_... as
+# no.stormberry.moonapp.DYNAMIC_RECEIVER_... (the only entry carrying the application ID).
 android.permission.FOREGROUND_SERVICE
 android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED
 android.permission.POST_NOTIFICATIONS

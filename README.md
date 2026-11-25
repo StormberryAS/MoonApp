@@ -14,7 +14,7 @@ MoonApp ships in two distinct package editions:
 * **Zapstore / Sovereign APK:** `no.stormberry.moonapp`  
   Direct, sovereign release signed with the Stormberry AS release key. Zero trackers, zero analytics, zero Google Play Services dependencies.
 * **Google Play Store Build:** `no.stormberry.moonapp.play`  
-  A separate package for Google Play (`-PplayBuild=true`), **without alarms**: the moon times, phase, calendar and home screen widgets, with no alarm screen, no alarm permission and no alarm component. The full version, with lunar alarms, is the sovereign package.
+  A separate package for Google Play (`-PplayBuild=true`), built from the same code and the same manifest: the moon times, phase, calendar, home screen widgets and lunar alarms. Since 2.0.0 it differs from the sovereign package only in the package name, the signing key and the versionCode. Versions 1.0.7 and 1.0.8 on Play had no alarms.
 
 Every released version, and what changed in it, is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -61,14 +61,15 @@ Every released version, and what changed in it, is in [CHANGELOG.md](CHANGELOG.m
 
 > **Sovereign Privacy Guarantee:** `INTERNET`, `ACCESS_FINE_LOCATION`, and `ACCESS_COARSE_LOCATION` are explicitly removed from `moonapp.apk`.
 
-### Google Play build (no alarms)
+### Google Play build
 
-Alarms need `USE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT` and a foreground service of type `systemExempted`. Each is a Google Play review gate of its own, so the Play package ships without them. Two switches do it, and there are no product flavours (a flavour-level signing config is overridden by the build type's, and a flavour dimension renames every task and breaks the release workflow's APK paths):
+Since 2.0.0 the Play package is the same app as the sovereign one (the parity rule: identical except the signature, as far as possible). `-PplayBuild=true` changes five things and nothing in the code, the manifest or the resources: the application ID (`.play`), the signing (the Play upload key), the versionCode (1000 plus the sovereign code), the guards on the release tasks, and the archive name (`moonapp-play`). There are no product flavours (a flavour-level signing config is overridden by the build type's, and a flavour dimension renames every task and breaks the release workflow's APK paths).
 
-* `android/app/src/play/AndroidManifest.xml` is merged over the main manifest under `-PplayBuild=true` and only removes: every alarm permission, the five alarm components, and androidx's private `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. `PlayManifestTest` fails when main names a permission or component the overlay does not remove.
-* `BuildConfig.PLAY_BUILD` is a compile-time constant. It hides the Alarms tab and every alarm line of text, and R8 drops the alarm code that nothing then reaches. The Play footer says "No permissions. No internet. No tracking."
+1.0.7 and 1.0.8 shipped the Play package without alarms, through a manifest overlay (`android/app/src/play/AndroidManifest.xml`) and `BuildConfig.PLAY_BUILD`. 2.0.0 removed both. `ManifestTest` fails if an overlay, a `BuildConfig` field or a product flavour comes back, or if any app source reads `BuildConfig`.
 
-The Play bundle has no `uses-permission` at all. The Play switch leaves the sovereign APK unchanged: the same permissions, components and screens, and `BuildConfig.PLAY_BUILD` is `false`.
+The Play bundle declares the same ten permissions as the sovereign APK (`android/expected-permissions.txt`). The one entry that carries the application ID is androidx's app-private `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which is `no.stormberry.moonapp.play.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` in the Play bundle; the checks read it with the sovereign prefix, so there is one list.
+
+**Play listing texts.** Since 2.0.0 the Play listing uses the same texts as Zapstore: `title.txt`, `short_description.txt` and `full_description.txt` under `fastlane/metadata/android/en-US/`, and the phone screenshots. Until 1.0.8 the Play text was a separate copy without the alarm paragraph, kept in that release's kit (`play/full-description-1009.txt`), never this repository's `full_description.txt`. The Play release note of each version is written for Play users and kept in the release kit.
 
 ```bash
 # From android/, in a clean worktree of a sovereign release tag, with the Temurin JDK. The passwords come
@@ -79,6 +80,14 @@ PLAY_UPLOAD_STORE_PASSWORD="$(secret-tool lookup service android-keystore app mo
 PLAY_UPLOAD_KEY_PASSWORD="$(secret-tool lookup service android-keystore app moonapp-play-upload)" \
   ./gradlew --no-daemon --no-build-cache --no-configuration-cache :app:bundleRelease -PplayBuild=true
 # app/build/outputs/bundle/release/moonapp-play-release.aab
+```
+
+`android/tools/check-play-bundle.sh` checks a Play bundle before it is uploaded: the package, versionName and versionCode; the permissions against `expected-permissions.txt`; `SCHEDULE_EXACT_ALARM` with `maxSdkVersion` 32 and no `INTERNET`; the five alarm components and the widget receivers, and nothing else of the app's; `AlarmService` as a foreground service of type `systemExempted`; the alarm and widget classes in the dex; one signer, not the release key, and the Play upload certificate (a fourth argument replaces it; it is never skipped). With `--manifest` it checks a merged manifest instead, which needs no upload key: the release workflow runs it on `:app:processReleaseManifest -PplayBuild=true` for every release.
+
+```bash
+# From android/: the bundle check (Temurin JDK and bundletool; BUNDLETOOL names the jar)
+tools/check-play-bundle.sh app/build/outputs/bundle/release/moonapp-play-release.aab 2.0.0 1010 \
+  9D:9E:52:B2:86:28:F6:60:5D:15:07:CE:EE:D6:B3:26:E5:DD:BC:7B:00:F9:2C:61:9F:7A:48:E1:33:99:80:87
 ```
 
 Two guards sit on the release tasks, because the failure modes are permanent: `bundleRelease` without the flag fails (that bundle would carry the sovereign application ID signed with the release key, and uploading it would claim that package on Play for good), and `assembleRelease` with the flag fails (Play takes the bundle). A third refuses to configure when the upload keystore and the release keystore are the same file.

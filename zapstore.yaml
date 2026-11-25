@@ -60,8 +60,10 @@ website: https://moon.stormberry.as
 # Store icon and screenshot definitions
 icon: ./fastlane/metadata/android/en-US/images/icon.png
 
-# Zapstore reads only phoneScreenshots; the sevenInch/tenInch pairs beside them
-# are Play Store assets and are deliberately not listed here.
+# Zapstore reads only phoneScreenshots, so the sevenInch and tenInch screenshots beside
+# them are not listed here. They are not Play assets either: the Play listing has used
+# phone screenshots only. Their 02-alarms pair shows the Alarms tab, which the Play
+# edition has only from 2.0.0.
 images:
   - ./fastlane/metadata/android/en-US/images/phoneScreenshots/01-times_phone.png
   - ./fastlane/metadata/android/en-US/images/phoneScreenshots/02-alarms_phone.png

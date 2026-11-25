@@ -89,10 +89,8 @@ class MainActivity : ComponentActivity() {
         // shortens the content by it, so the top padding stays where it is.
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
-        // The Google Play build has no alarms and declares no POST_NOTIFICATIONS (BuildConfig.PLAY_BUILD
-        // is a compile-time constant), so it neither asks for the permission nor starts any alarm code.
-        if (!BuildConfig.PLAY_BUILD &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        // Both editions have the alarms since 2.0.0, so both ask for POST_NOTIFICATIONS at first start.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
         ) {
@@ -117,10 +115,10 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        if (!BuildConfig.PLAY_BUILD) startAlarmSupport()
+        startAlarmSupport()
     }
 
-    /** Everything the alarms need at start. Not called, and dropped by R8, in the Google Play build. */
+    /** Everything the alarms need at start. */
     private fun startAlarmSupport() {
         // The channels exist from the first start (1.0.4), so the alarms screen can read how the
         // person left them and the system settings list both before any alarm has rung.
@@ -139,7 +137,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (!BuildConfig.PLAY_BUILD) replanInBackground()
+        replanInBackground()
         // Both editions (1.0.8): redraw the home screen widgets, if any is placed, whenever the app
         // comes to the front, which catches anything their own refresh missed. Off the main thread;
         // with no widget placed it reads nothing and returns.

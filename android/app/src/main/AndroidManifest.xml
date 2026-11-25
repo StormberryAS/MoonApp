@@ -132,8 +132,6 @@
           HOME SCREEN WIDGETS, 1.0.8: Moon (1x1), Moon and times (2x1), Moon, times and phases (4x2).
           They need NO permission: RemoteViews, one inexact non-wakeup alarm (setWindow, RTC) and the
           system's own widget updates after a reboot and an app update. No BOOT_COMPLETED here.
-          The Google Play build keeps all four receivers: its overlay does not remove them, and
-          PlayManifestTest checks that it never does.
           None of the four is exported: the system delivers APPWIDGET_UPDATE, TIME_SET,
           TIMEZONE_CHANGED and MY_PACKAGE_REPLACED from its own uid, which reaches a receiver that
           is not exported, so no other app can make the widgets redraw in a loop.

@@ -30,8 +30,7 @@ object AlarmCapability {
     private fun esc(s: String) = s.replace("\\", "\\\\").replace("|", "\\p")
 
     // The chosen place (loc_city, loc_lat, loc_lon, loc_tz) is in this same file, read and
-    // written by data/PlaceStore since 1.0.8, so that the Google Play build, which has no alarms
-    // but has the home screen widgets, carries no class from this package.
+    // written by data/PlaceStore since 1.0.8, because the home screen widgets read it too.
 
     private fun unesc(s: String) = s.replace("\\p", "|").replace("\\\\", "\\")
 

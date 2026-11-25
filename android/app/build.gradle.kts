@@ -30,19 +30,20 @@ val canSignRelease = releaseStoreFile != null && file(releaseStoreFile).exists()
 // apps to Android: they install side by side and neither can ever update the other, so nothing
 // that happens on Play can reach a Zapstore install.
 //
-// THE PLAY BUILD HAS NO ALARMS (Marcos, 2026-10-25: "SunApp and MoonApp without alarms").
-// Alarms need USE_EXACT_ALARM, USE_FULL_SCREEN_INTENT and a foreground service of type
-// systemExempted, each of which is a Play review gate of its own (a declaration form, a video,
-// an "up to several weeks" extended review). The Play package therefore ships without every
-// alarm permission, component and screen. Two switches do it, and there are no product flavours
-// (a flavour-level signingConfig is overridden by the build type's, and a flavour dimension
-// renames every task and breaks the workflow's APK paths and the Zapstore regex):
-//   1. src/play/AndroidManifest.xml, merged over the main manifest under -PplayBuild=true, removes
-//      the alarm permissions and components with tools:node="remove";
-//   2. BuildConfig.PLAY_BUILD, a compile-time constant, hides the Alarms tab and every alarm
-//      line of text, and R8 then drops the alarm code it can no longer reach.
-// PlayManifestTest pins the first against the main manifest, so an alarm permission added later
-// cannot reach Play unnoticed.
+// THE TWO EDITIONS ARE THE SAME APP (Marcos, 2026-10-31, the parity rule; 2.0.0 brings the alarms
+// to Play). 1.0.7 and 1.0.8 shipped the Play package without alarms, through a manifest overlay
+// (src/play) and BuildConfig.PLAY_BUILD; 2.0.0 removed both. playBuild now changes five things
+// only, and nothing in the app's code, manifest or resources:
+//   1. the application ID (`.play`, here);
+//   2. the signing (the Play upload key, under signingConfigs);
+//   3. the versionCode (1000 + the sovereign code, under defaultConfig);
+//   4. the guards on the task graph (below);
+//   5. the archive name (`moonapp-play`, at the end of this file).
+// There are no product flavours (a flavour-level signingConfig is overridden by the build type's,
+// and a flavour dimension renames every task and breaks the workflow's APK paths and the Zapstore
+// regex). ManifestTest pins that no overlay comes back. tools/check-play-bundle.sh checks the
+// built bundle: the same permissions as expected-permissions.txt (with the .play prefix on the one
+// app-private permission) and the alarm components.
 val playBuild = when (providers.gradleProperty("playBuild").orNull?.lowercase()) {
     null -> false
     // A bare `-PplayBuild` arrives as an empty string. Treating that as false would hand back
@@ -230,9 +231,6 @@ android {
             versionCode = playVersionCodeOffset + versionCode!!
         }
 
-        // True only under -PplayBuild=true; read by the UI, never by the manifest.
-        buildConfigField("boolean", "PLAY_BUILD", playBuild.toString())
-
         vectorDrawables.generatedDensities()
 
         // Instrumented tests (src/androidTest, 1.0.8: WidgetRenderTest) run on the platform's own
@@ -299,16 +297,9 @@ android {
 
     buildFeatures {
         compose = true
-        // BuildConfig.PLAY_BUILD only (the other generated fields are constants nothing reads).
-        buildConfig = true
-    }
-
-    // The Play manifest overlay (see playBuild above). Attached to both build types so that
-    // `assembleDebug -PplayBuild=true` shows the same manifest as the bundle; the release APK with
-    // the flag is refused by the guard above, so the bundle is the only Play artefact.
-    if (playBuild) {
-        sourceSets["release"].manifest.srcFile("src/play/AndroidManifest.xml")
-        sourceSets["debug"].manifest.srcFile("src/play/AndroidManifest.xml")
+        // Nothing reads BuildConfig since 2.0.0 (BuildConfig.PLAY_BUILD is gone with the Play
+        // edition's alarm switch), so it is not generated.
+        buildConfig = false
     }
 
     compileOptions {
