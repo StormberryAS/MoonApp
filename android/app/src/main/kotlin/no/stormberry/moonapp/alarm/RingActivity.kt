@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import no.stormberry.moonapp.alarm.model.AlarmNames
 import no.stormberry.moonapp.data.PlaceDisplay
 import no.stormberry.moonapp.ui.MoonAppTheme
 
@@ -100,8 +101,10 @@ class RingActivity : ComponentActivity() {
                     finish()
                 }
             }
-            val label = PlaceDisplay.name(ringing?.label ?: intent.getStringExtra("RULE_LABEL") ?: "Lunar Alarm")
             val eventName = ringing?.eventName ?: intent.getStringExtra("EVENT_NAME") ?: "Moon Event"
+            val label = PlaceDisplay.name(
+                AlarmNames.forEventName(ringing?.label ?: intent.getStringExtra("RULE_LABEL") ?: "Lunar Alarm", eventName)
+            )
             // The place is already the words to print: AlarmService.alarmFor made them once, and
             // the screen's own intent carries those words (AlarmService.putAlarm). They are printed
             // as they are, never tested again, so a name such as "24" is never taken for coordinates.

@@ -103,7 +103,7 @@ class TypedCoordinatesAlarmTest {
         // The texts that reach the lock screen: the name, never the numbers.
         val a = ringing(r).copy(cityName = r.displayCityName("Home, sweet home"))
         assertEquals("Location: Home, sweet home. Tap to dismiss.", AlarmTexts.text(a))
-        assertEquals("Moonrise alarm (Moonrise)", AlarmTexts.title(a))
+        assertEquals("Moonrise alarm", AlarmTexts.title(a))
         assertNoNumbers(AlarmTexts.text(a))
         // The texts print the place as it is, with no second pass over a name.
         assertEquals("Location: Bunker. Tap to dismiss.", AlarmTexts.text(RingingAlarm("r1", "x", "Moonrise", "Bunker", true, 1L, 1L)))
@@ -160,7 +160,7 @@ class TypedCoordinatesAlarmTest {
 
     @Test fun `the notification wording is unchanged for a catalogue place`() {
         val a = ringing(rule("Bergen, Norway"))
-        assertEquals("Moonrise alarm (Moonrise)", AlarmTexts.title(a))
+        assertEquals("Moonrise alarm", AlarmTexts.title(a))
         assertEquals("Location: Bergen, Norway. Tap to dismiss.", AlarmTexts.text(a))
     }
 

@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import no.stormberry.moonapp.alarm.model.AlarmNames
 import no.stormberry.moonapp.data.PlaceDisplay
 import no.stormberry.moonapp.data.PlaceStore
 
@@ -33,7 +34,15 @@ import no.stormberry.moonapp.data.PlaceStore
  * rule saved by 1.0.8 carries.
  */
 object AlarmTexts {
-    fun title(alarm: RingingAlarm): String = "${PlaceDisplay.name(alarm.label)} (${alarm.eventName})"
+    /**
+     * The name of the alarm, then its event in brackets for a name the person typed. A generated
+     * name already holds the event ("New moon alarm"), and repeating it made the title too long
+     * for the collapsed shade ("New moon alarm (New Moon Ni...", Round 9, M8): it stands alone.
+     */
+    fun title(alarm: RingingAlarm): String {
+        val name = PlaceDisplay.name(AlarmNames.forEventName(alarm.label, alarm.eventName))
+        return if (AlarmNames.namesEvent(alarm.label, alarm.eventName)) name else "$name (${alarm.eventName})"
+    }
 
     /**
      * [RingingAlarm.cityName] is already the words to print (`AlarmService.alarmFor` made them from

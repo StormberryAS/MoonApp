@@ -46,6 +46,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import no.stormberry.moonapp.alarm.AlarmCapability
 import no.stormberry.moonapp.alarm.OccurrenceEngine
+import no.stormberry.moonapp.alarm.model.AlarmNames
 import no.stormberry.moonapp.alarm.model.MoonAlarmRule
 import no.stormberry.moonapp.data.PlaceDisplay
 import no.stormberry.moonapp.lunar.LunarEvent
@@ -132,7 +133,7 @@ fun AlarmsRoot(
                     isNew = true
                     editing = MoonAlarmRule(
                         id = UUID.randomUUID().toString(),
-                        label = "Moonrise alarm",
+                        label = AlarmNames.defaultFor(LunarEvent.MOONRISE),
                         event = LunarEvent.MOONRISE,
                         offsetMinutes = 0,
                         cityName = PlaceDisplay.placeName(defaultPlace.label),
@@ -369,8 +370,13 @@ private fun RuleEditor(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var label by remember(rule.id) { mutableStateOf(rule.displayLabel()) }
     var event by remember(rule.id) { mutableStateOf(rule.event) }
+    // What the person typed in the name field, or null while they have not touched it: then the
+    // name is the generated one for the chosen event and follows it (Round 8, M3).
+    var typedLabel by remember(rule.id) {
+        mutableStateOf(AlarmNames.editorStart(rule))
+    }
+    val label = AlarmNames.editorName(typedLabel, event)
     var offsetText by remember(rule.id) { mutableStateOf(rule.offsetMinutes.toString()) }
     var vibrate by remember(rule.id) { mutableStateOf(rule.vibrate) }
 
@@ -412,7 +418,7 @@ private fun RuleEditor(
         item {
             OutlinedTextField(
                 value = label,
-                onValueChange = { label = it },
+                onValueChange = { typedLabel = it },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Name") },

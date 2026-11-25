@@ -35,8 +35,11 @@ data class MoonAlarmRule(
     /**
      * The rule's name as anyone may see it (2.0.0, W3): [PlaceDisplay.YOUR_COORDINATES] if the
      * name is the app's coordinate label, else the name. The stored rule is not rewritten.
+     *
+     * A generated name follows the rule's own event ([AlarmNames.forEvent], Round 8, M3): a rule
+     * of the New Moon Night that 1.0.8 saved as "Moonrise alarm" is shown as "New moon alarm".
      */
-    fun displayLabel(): String = PlaceDisplay.name(label)
+    fun displayLabel(): String = PlaceDisplay.name(AlarmNames.forEvent(label, event))
 
     /**
      * The rule's place as anyone may see it (2.0.0, W3): [PlaceDisplay.YOUR_COORDINATES] for a
