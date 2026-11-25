@@ -454,6 +454,9 @@ class AlarmService : Service() {
                 .setSmallIcon(no.stormberry.moonapp.R.drawable.ic_stat_moon)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
+                // Public on the lock screen, as the backup ring notification is: with "hide
+                // sensitive content" the text and Dismiss were hidden (2.0.0, M11).
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setOngoing(true)
                 .setFullScreenIntent(ring, true)
                 .setContentIntent(ring)
