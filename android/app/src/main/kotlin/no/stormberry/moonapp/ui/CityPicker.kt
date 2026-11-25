@@ -22,6 +22,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -71,6 +73,18 @@ fun parseCoordinate(raw: String): Double? {
 }
 
 /**
+ * Applies a chosen place (2.0.0, M10). The picker lets go of the focus and hides the keyboard
+ * first, then hands the place on. Without this the search field kept the focus after a city was
+ * picked, and the keyboard opened again when the app came back to the front. [release] clears the
+ * focus and hides the keyboard; it runs once, before [onPlaceChosen]. Pure, so a unit test can pin
+ * the order (no Compose UI test runs in this project).
+ */
+internal fun applyChosenPlace(place: ChosenPlace, release: () -> Unit, onPlaceChosen: (ChosenPlace) -> Unit) {
+    release()
+    onPlaceChosen(place)
+}
+
+/**
  * The location control: search the bundled catalogue, or type coordinates.
  *
  * ### Why the text state is hoisted
@@ -103,6 +117,10 @@ fun CityPicker(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    // M10: used at both apply points (a city and typed coordinates).
+    val release = { focusManager.clearFocus(); keyboard?.hide(); Unit }
     val table = remember { runCatching { CityAssets.load(context) }.getOrNull() }
     val matches = remember(query, table) {
         if (table == null || query.length < 2) emptyList()
@@ -139,7 +157,7 @@ fun CityPicker(
                         onQueryChange("")
                         // A name typed for coordinates is not carried to the next place (Round 8, M4).
                         onNameTextChange("")
-                        onPlaceChosen(ChosenPlace("${c.name}, ${c.country}", c.lat, c.lon, c.tz))
+                        applyChosenPlace(ChosenPlace("${c.name}, ${c.country}", c.lat, c.lon, c.tz), release, onPlaceChosen)
                     },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp),
@@ -245,11 +263,13 @@ fun CityPicker(
                             // KDoc above: this call is the whole fix for manual coordinates
                             // rendering in the wrong timezone.
                             val tz = table?.let { CitySearch.nearestTimezone(it, la, lo) }
-                            onPlaceChosen(
+                            applyChosenPlace(
                                 ChosenPlace(
                                     MoonPhase.formatCoordinates(la, lo), la, lo, tz,
                                     PlaceDisplay.sanitiseName(nameText),
-                                )
+                                ),
+                                release,
+                                onPlaceChosen,
                             )
                             // The name belongs to the place just applied: the next typed place
                             // starts with none, and the rename dialog is the way to rename (Round 8,
