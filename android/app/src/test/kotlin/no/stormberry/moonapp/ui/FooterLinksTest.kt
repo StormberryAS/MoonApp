@@ -73,6 +73,7 @@ class FooterLinksTest {
         val copy = listOf(
             HERO_TAGLINE, FooterText.TAGLINE, FooterText.OFFLINE, FooterText.PERMISSIONS,
             FooterText.PRIVACY_FIRST, FooterText.AI, FooterText.CITY_LIST_DATED,
+            FooterText.LAST_UPDATE, FooterText.LAST_UPDATE_LINE,
         )
         for (c in copy) {
             assertFalse(c, c.contains('—'))

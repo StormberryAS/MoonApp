@@ -7,6 +7,12 @@ Sovereign, privacy-first lunar calculator and astronomical alarm system. A direc
 
 ---
 
+## The last update of the Android app
+
+MoonApp 2.0.0 is the last update of the MoonApp Android app, in both editions. Twinlit puts sun and moon times and alarms in one app, and it is available on Zapstore and Google Play: [twinlit.stormberry.as](https://twinlit.stormberry.as). The installed app keeps working and receives no further updates. The footer of the app says so in one line, with a link to Twinlit.
+
+---
+
 ## Android APK Distribution & Packages
 
 MoonApp ships in two distinct package editions:
@@ -99,6 +105,7 @@ Two guards sit on the release tasks, because the failure modes are permanent: `b
 | `android-v1.0.6` | 1.0.6 (code 7) | not published | the last release before the Play switch |
 | `android-v1.0.7` | 1.0.7 (code 8) | 1.0.7 (code 1008) | the first Play bundle: no alarms |
 | `android-v1.0.8` | 1.0.8 (code 9) | 1.0.8 (code 1009) | home screen widgets |
+| `android-v2.0.0` | 2.0.0 (code 10) | 2.0.0 (code 1010) | the alarms on Play; the last release (planned as 1.0.9) |
 
 ---
 

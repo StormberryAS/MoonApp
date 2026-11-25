@@ -20,6 +20,10 @@ object FooterLinks {
     const val PRIVACY = "https://stormberry.as/privacy.html"
     const val DISCLAIMER = "https://moon.stormberry.as/disclaimer.html"
 
+    // 2.0.0, the last update: the web home of Twinlit, the app that takes over from MoonApp
+    // (Marcos, 2026-11-17). The address only: no store link and no package name.
+    const val TWINLIT = "https://twinlit.stormberry.as"
+
     // Credits: only the third-party projects and data the app's function is built on, each with
     // where it comes from and the licence it comes under (Marcos, 2026-10-24: the footer credits
     // repos like SunCalc, not icons, programming languages, platform libraries or the typeface).
@@ -33,7 +37,7 @@ object FooterLinks {
 
     /** Every link the footer can open, for the test. */
     val ALL = listOf(
-        SITE, LINKEDIN, GITHUB, NOSTR, ONION, ORG_NR, PRIVACY, DISCLAIMER,
+        SITE, LINKEDIN, GITHUB, NOSTR, ONION, ORG_NR, PRIVACY, DISCLAIMER, TWINLIT,
         SUNCALC, SUNCALC_LICENCE, GEONAMES, KARTVERKET, CC_BY,
     )
 }
@@ -74,4 +78,23 @@ object FooterText {
      */
     const val CITY_LIST_DATE = "2026-09-04"
     const val CITY_LIST_DATED = "City list dated $CITY_LIST_DATE"
+
+    /**
+     * Approved by Marcos, 2026-11-19. MoonApp 2.0.0 is the last release (Marcos,
+     * 2026-11-17: "mention this is the last update, a new app merging SunApp and MoonApp will be
+     * released in the future"). The new app is Twinlit, at twinlit.stormberry.as (Marcos,
+     * 2026-11-17), and 2.0.0 ships only after Twinlit is live on Zapstore and Google Play.
+     * One short line, in both editions: [LAST_UPDATE] then the address [TWINLIT_ADDRESS] as a
+     * link to [FooterLinks.TWINLIT]. It promises nothing about Twinlit beyond "sun and moon times
+     * and alarms in one app", and names no date. The website keeps its footer as it is: the page
+     * itself is not being retired.
+     */
+    const val LAST_UPDATE =
+        "This is the last update of MoonApp. Twinlit puts sun and moon times and alarms in one app:"
+
+    /** The link label: the address of [FooterLinks.TWINLIT] without its scheme. */
+    const val TWINLIT_ADDRESS = "twinlit.stormberry.as"
+
+    /** The whole line as a reader sees it. */
+    const val LAST_UPDATE_LINE = "$LAST_UPDATE $TWINLIT_ADDRESS"
 }

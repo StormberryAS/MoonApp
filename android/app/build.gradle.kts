@@ -212,21 +212,29 @@ android {
         // every permission, component and screen it had; BuildConfig.PLAY_BUILD is false in it.
         // See fastlane changelogs/8.txt.
         //
-        // Sovereign 1.0.8 (code 9), October 2026: home screen widgets in three sizes, in both
+        // Sovereign 1.0.8 (code 9), 2026-10-31: home screen widgets in three sizes, in both
         // editions, with no new permission. See fastlane changelogs/9.txt.
+        //
+        // Sovereign 2.0.0 (code 10, Play 1010), November 2026: MoonApp's LAST release. Planned as
+        // 1.0.9; Marcos named it 2.0.0 on 2026-11-17 ("Name the newest release 2.0.0 for both
+        // SunApp and MoonApp"); the codes did not change. The Google Play edition gets the alarms
+        // (the 1.0.7 overlay and BuildConfig.PLAY_BUILD are gone), so the two editions now differ
+        // only in package name, signing and versionCode. The Zapstore APK keeps the same ten
+        // permissions and the same behaviour. The footer says this is the last update and links
+        // to Twinlit, the app that takes over. See fastlane changelogs/10.txt.
         //
         // ONE VISIBLE VERSION, TWO CODE LINES (the MetadataScrubber scheme, Marcos, 2026-10-05:
         // "1.0.0 for both"). The sovereign versionCode and versionName on the next lines are the only
         // numbers bumped by hand. The Play build derives its code from them and shows the same name:
-        //   Play versionCode = 1000 + sovereign versionCode   (1.0.7 code 8 -> code 1008)
-        //   Play versionName = sovereign versionName          (1.0.7 -> 1.0.7)
+        //   Play versionCode = 1000 + sovereign versionCode   (2.0.0 code 10 -> code 1010)
+        //   Play versionName = sovereign versionName          (2.0.0 -> 2.0.0)
         // Play needs monotonic codes within its own package only; the offset keeps them distinct
         // from the sovereign line and rising with it. The package name and the signing key are what
         // keep the two apart, not the version. Every Play upload is built from a sovereign release
         // tag that shipped on GitHub Releases (the mapping table is in README.md): never
         // from an untagged tree.
-        versionCode = 9
-        versionName = "1.0.8"
+        versionCode = 10
+        versionName = "2.0.0"
         if (playBuild) {
             versionCode = playVersionCodeOffset + versionCode!!
         }
@@ -355,7 +363,22 @@ val copyCityData by tasks.registering(Copy::class) {
     duplicatesStrategy = DuplicatesStrategy.FAIL
 }
 
-tasks.named("preBuild") { dependsOn(copyCityData) }
+// LICENSE travels inside the APK and the Play bundle (assets/legal/LICENSE), as Twinlit's NOTICE
+// does: the BSD 2-Clause licence of SunCalc asks for its copyright lines and disclaimer in the
+// materials of a binary distribution, and a Play download never sees the repository (decision
+// D20, Marcos, 2026-11-21). Copied at build time from the repository file, so the two cannot
+// drift; LicenceAssetTest holds the copy to it.
+val copyLicence by tasks.registering(Copy::class) {
+    description = "Copies the repository's LICENSE into app assets (assets/legal/LICENSE)."
+    group = "build"
+    from(rootProject.file("..")) {
+        include("LICENSE")
+    }
+    into(cityAssetsDir.map { it.dir("legal") })
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+}
+
+tasks.named("preBuild") { dependsOn(copyCityData, copyLicence) }
 
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)

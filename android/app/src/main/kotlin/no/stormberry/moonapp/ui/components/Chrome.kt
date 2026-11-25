@@ -256,6 +256,19 @@ fun AppFooter(modifier: Modifier = Modifier) {
                 textAlign = TextAlign.Center,
             )
 
+            // 2.0.0, MoonApp's last release: one line, in both editions, and the address of
+            // Twinlit as a link.
+            Text(
+                text = buildAnnotatedString {
+                    append(FooterText.LAST_UPDATE)
+                    append(" ")
+                    footerLink(FooterText.TWINLIT_ADDRESS, FooterLinks.TWINLIT, open)
+                },
+                style = footerStyle(13.6.sp, 22.sp),
+                color = Moon.TextSoft,
+                textAlign = TextAlign.Center,
+            )
+
             Text(
                 text = buildAnnotatedString {
                     append("\u00A9 2026 Stormberry AS \u00B7 ")

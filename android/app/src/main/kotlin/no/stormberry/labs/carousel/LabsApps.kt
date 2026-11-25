@@ -4,12 +4,14 @@ package no.stormberry.labs.carousel
  * The cards of the Stormberry Labs carousel, the "Explore the Stormberry Ecosystem" row the
  * Labs websites show above their footer. Pure data with no Android in it, so a plain JUnit test
  * can pin the order, the names and the addresses (LabsAppsTest), and the same file serves every
- * app: SunApp, UsernameGenerator and, next, MoonApp take it unchanged.
+ * app: SunApp, UsernameGenerator and, next, MoonApp take it unchanged (Twinlit's copy has one more
+ * card, its own).
  *
  * ### The order
  *
  * Marcos's canonical order (set 2026-10-15, changed 2026-10-30: EclipseTracker right after
- * MoonApp, GDPRLetterBuilder right after UsernameGenerator). A carousel shows Stormberry Labs
+ * MoonApp, GDPRLetterBuilder right after UsernameGenerator; changed 2026-11-23: Twinlit's card comes
+ * after UsernameGenerator and before GDPRLetterBuilder). A carousel shows Stormberry Labs
  * first, then this list without the app it is in, then that app last, marked as the current one.
  * The websites' carousels follow the same rule; LabsCarouselWebParityTest reads the app's own
  * index.html and fails if the two drift apart. When the order changes, change [CANONICAL] here
@@ -25,6 +27,9 @@ enum class LabsApp(val slug: String, val title: String, val url: String) {
     METADATA_SCRUBBER("metadata", "MetadataScrubber", "https://metadata.stormberry.as"),
     CHECK_LINK("check", "CheckLink", "https://check.stormberry.as"),
     USERNAME_GENERATOR("username", "UsernameGenerator", "https://username.stormberry.as"),
+
+    /** Twinlit's card (Marcos, 2026-11-24: "all approved", the card goes into SunApp 2.0.0 and MoonApp 2.0.0 now). */
+    TWINLIT("twinlit", "Twinlit", "https://twinlit.stormberry.as"),
     GDPR_LETTER_BUILDER("gdpr", "GDPRLetterBuilder", "https://gdpr.stormberry.as"),
     SUN_APP("sun", "SunApp", "https://sun.stormberry.as"),
     MOON_APP("moon", "MoonApp", "https://moon.stormberry.as"),

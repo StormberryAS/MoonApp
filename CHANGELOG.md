@@ -6,7 +6,51 @@ the app store for a release is `fastlane/metadata/android/en-US/changelogs/<vers
 the full log it points to. Website changes (moon.stormberry.as) have no version number of their own; the ones
 that ship with a release are listed under it.
 
-## 1.0.8 (versionCode 9)
+## 2.0.0 (versionCode 10)
+
+This is the last update of MoonApp for Android. Twinlit puts sun and moon times and alarms in one app, and it is
+available on Zapstore and Google Play: [twinlit.stormberry.as](https://twinlit.stormberry.as).
+This release was planned as 1.0.9 and is numbered 2.0.0; its versionCode is the one 1.0.9 would have had.
+
+- The footer has one new line: "This is the last update of MoonApp. Twinlit puts sun and moon times and alarms
+  in one app: twinlit.stormberry.as". The address is a link to https://twinlit.stormberry.as.
+- The Google Play edition now has the alarms, so both editions are the same app: the same screens, the same
+  ten permissions and the same code. They differ only in the package name (`no.stormberry.moonapp.play` on
+  Play), the signing key and the versionCode (1010 on Play).
+- The notice at first start opens once more after this update, because Google Play users have not yet read its
+  paragraph on alarms.
+- The home screen widgets are more see-through, their text is lighter so that it stays easy to read on a
+  light wallpaper, and they show only the city name.
+- A place you typed as coordinates is shown as "Your coordinates", never as numbers, in the alarm list, the alarm
+  notifications and the ring screen. A place from the list keeps its full name there.
+- A place typed as coordinates can now have its own name, shown in the app, the widgets and the alarms.
+- The Stormberry Labs carousel has a new card for Twinlit, between UsernameGenerator and GDPRLetterBuilder. It
+  opens twinlit.stormberry.as in your browser, and moon.stormberry.as shows the same card.
+- Small fixes in the alarms: clearer small text, a generated alarm name that follows its event, nothing behind
+  the status bar when the keyboard is open, and the ring notification shown on the lock screen. The moon times
+  and the permissions are as in 1.0.8.
+
+Tests and build
+- `LabsAppsTest` pins the 22 cards with Twinlit after UsernameGenerator, and `LabsCarouselIconsTest` pins the Twinlit
+  card's icon and the hash of the new `switcher-icons/twinlit.svg`; `LabsCarouselWebParityTest` keeps the app and
+  `index.html` equal.
+- The Play edition's alarm switch is gone: the manifest overlay `src/play/AndroidManifest.xml`, the
+  `BuildConfig.PLAY_BUILD` branches in the app and the two Play footer lines. BuildConfig is no longer generated.
+  `-PplayBuild=true` now changes only the application ID, the signing, the versionCode, the release guards and
+  the archive name.
+- `PlayManifestTest` is now `ManifestTest`: it fails if an overlay, a BuildConfig field or a product flavour
+  comes back, or if any app source reads BuildConfig, and it pins the nine alarm permissions, `SCHEDULE_EXACT_ALARM`
+  up to Android 12L, the systemExempted ring service and the widget rules. `PlayFooterTest` is gone;
+  `LastUpdateNoticeTest` pins the new footer line and its link: it names Twinlit, links to
+  https://twinlit.stormberry.as, gives no date and promises nothing beyond sun and moon times and alarms in
+  one app. `FirstRunNoticeTest` pins the notice at version 2, so that an install which accepted version 1 sees
+  it again.
+- `android/tools/check-play-bundle.sh` (new in the repository) checks a Play bundle before upload: the same
+  permissions as `expected-permissions.txt`, with the Play prefix on the one app-private permission, the alarm
+  components and classes, the systemExempted service, and the upload signature. The release workflow runs its
+  `--manifest` mode on the Play edition's merged manifest for every release, without the upload key.
+
+## 1.0.8 (versionCode 9), 2026-10-31
 
 Home screen widgets, in both the Zapstore and the Google Play edition. No permission changes.
 

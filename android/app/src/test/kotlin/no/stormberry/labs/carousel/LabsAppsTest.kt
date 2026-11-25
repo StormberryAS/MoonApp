@@ -9,8 +9,8 @@ class LabsAppsTest {
 
     /** Marcos's canonical order, retyped on purpose: changing it must be a deliberate act in two places. */
     private val canonical = listOf(
-        "MetadataScrubber", "CheckLink", "UsernameGenerator", "GDPRLetterBuilder", "SunApp",
-        "MoonApp", "EclipseTracker", "ServiceScheduler", "PhotoTimer", "LunarGarden",
+        "MetadataScrubber", "CheckLink", "UsernameGenerator", "Twinlit", "GDPRLetterBuilder",
+        "SunApp", "MoonApp", "EclipseTracker", "ServiceScheduler", "PhotoTimer", "LunarGarden",
         "PlanetPulse", "StarMap", "TideTracker", "AstroQuiz", "CheapBeer", "SolarFlare",
         "MeteorWatch", "NightModeScheduler", "WeatherWhisper", "EcoCompass",
     )
@@ -22,13 +22,28 @@ class LabsAppsTest {
     @Test fun everyCarouselStartsWithLabsAndEndsWithItsOwnApp() {
         for (current in LabsApp.CANONICAL) {
             val cards = LabsApp.cardsFor(current)
-            assertEquals(21, cards.size)
+            assertEquals(22, cards.size)
             assertEquals(LabsApp.LABS, cards.first())
             assertEquals(current, cards.last())
             assertEquals("each app once", cards.toSet().size, cards.size)
             // Between the two ends: the canonical order with the own app taken out.
             assertEquals(LabsApp.CANONICAL - current, cards.drop(1).dropLast(1))
         }
+    }
+
+    @Test fun twinlitSitsAfterUsernameGeneratorAndBeforeGdprLetterBuilder() {
+        // Marcos, 2026-11-23: "Twinlit goes after usernamegenerator and before gdprletterbuilder".
+        val order = LabsApp.CANONICAL
+        val at = order.indexOf(LabsApp.TWINLIT)
+        assertEquals(LabsApp.USERNAME_GENERATOR, order[at - 1])
+        assertEquals(LabsApp.GDPR_LETTER_BUILDER, order[at + 1])
+        // MoonApp's own carousel keeps that place and shows MoonApp's card last.
+        val moon = LabsApp.cardsFor(LabsApp.MOON_APP)
+        assertEquals(LabsApp.USERNAME_GENERATOR, moon[moon.indexOf(LabsApp.TWINLIT) - 1])
+        assertEquals(LabsApp.GDPR_LETTER_BUILDER, moon[moon.indexOf(LabsApp.TWINLIT) + 1])
+        assertEquals(LabsApp.MOON_APP, moon.last())
+        assertEquals("Twinlit", LabsApp.TWINLIT.title)
+        assertEquals("twinlit", LabsApp.TWINLIT.slug)
     }
 
     @Test fun theLabsPageHasNoCarouselOfItsOwn() {
@@ -44,6 +59,7 @@ class LabsAppsTest {
         assertEquals("https://username.stormberry.as", LabsApp.USERNAME_GENERATOR.url)
         assertEquals("https://sun.stormberry.as", LabsApp.SUN_APP.url)
         assertEquals("https://moon.stormberry.as", LabsApp.MOON_APP.url)
+        assertEquals("https://twinlit.stormberry.as", LabsApp.TWINLIT.url)
         assertEquals("addresses are unique", LabsApp.entries.size, LabsApp.entries.map { it.url }.toSet().size)
     }
 
