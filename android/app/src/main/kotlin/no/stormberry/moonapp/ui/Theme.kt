@@ -43,8 +43,20 @@ object Moon {
     val TextPrimary = Color(0xFFE8EEFF)
     /** --text-secondary */
     val TextSecondary = Color(0xFF7B8FC4)
-    /** --text-muted */
+    /** --text-muted: the web token, 2.1:1 on a card. No text in the app uses it (AlarmColoursTest); read text in [TextHint]. */
     val TextMuted = Color(0xFF3A4570)
+
+    /**
+     * The faintest text that may still be read, for the small lines of the alarm screens (the
+     * place on an alarm card, "Off", the hint under the event list). [TextMuted] has the same hue
+     * and is 2.1:1 on the alarm card, which is too faint for text; this is 4.6:1 or more on every
+     * surface the alarm screens draw on ([Background], [Card], [CardHover] and [Surface], each
+     * over the page) and stays quieter than [TextSecondary] (6.0:1). #6F7DB4: the hue and
+     * saturation of [TextMuted] with the lightness raised until it passed (Round 8, M2). Round 9
+     * (M7) uses it for every other small text that was [TextMuted]: the "Times shown in <zone>."
+     * line of the times card and the disabled text of a field.
+     */
+    val TextHint = Color(0xFF6F7DB4)
 
     /**
      * Footer text that must be read, not glanced at: 9.99:1 on [Background]. [TextSecondary] is
@@ -144,7 +156,7 @@ private val MoonTypography = Typography().withFontFamily(Inter).run {
 fun moonFieldColours() = OutlinedTextFieldDefaults.colors(
     focusedTextColor = Moon.TextPrimary,
     unfocusedTextColor = Moon.TextPrimary,
-    disabledTextColor = Moon.TextMuted,
+    disabledTextColor = Moon.TextHint,
     focusedBorderColor = Moon.BorderActive,
     unfocusedBorderColor = Moon.Border,
     focusedLabelColor = Moon.Silver,

@@ -196,14 +196,14 @@ private fun AlarmRow(rule: MoonAlarmRule, typedName: String, onToggle: (Boolean)
                     style = MaterialTheme.typography.bodyMedium,
                     color = Moon.TextSecondary,
                 )
-                Text(rule.displayCityName(typedName), style = MaterialTheme.typography.bodySmall, color = Moon.TextMuted)
+                Text(rule.displayCityName(typedName), style = MaterialTheme.typography.bodySmall, color = Moon.TextHint)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     if (!rule.enabled) "Off"
                     else next?.atZone(ZoneId.systemDefault())?.format(fmt)?.let { "Next: $it" }
                         ?: "No occurrence in the next 30 days",
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (rule.enabled) Moon.Blue else Moon.TextMuted,
+                    color = if (rule.enabled) Moon.Blue else Moon.TextHint,
                 )
                 Spacer(Modifier.height(6.dp))
                 TextButton(onClick = onEdit, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
@@ -216,7 +216,7 @@ private fun AlarmRow(rule: MoonAlarmRule, typedName: String, onToggle: (Boolean)
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = Moon.Background,
                     checkedTrackColor = Moon.Silver,
-                    uncheckedThumbColor = Moon.TextMuted,
+                    uncheckedThumbColor = Moon.TextHint,
                     uncheckedTrackColor = Moon.Surface,
                 ),
             )
@@ -443,7 +443,7 @@ private fun RuleEditor(
                 Text(
                     event.description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Moon.TextMuted,
+                    color = Moon.TextHint,
                 )
             }
         }
@@ -505,7 +505,7 @@ private fun RuleEditor(
                     Text(
                         rule.displayCityName(typedName),
                         style = MaterialTheme.typography.bodySmall,
-                        color = Moon.TextMuted,
+                        color = Moon.TextHint,
                     )
                     Spacer(Modifier.height(6.dp))
                     if (preview.isEmpty()) {

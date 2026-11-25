@@ -285,7 +285,7 @@ fun MoonTimesScreen(
                         Text(
                             "Times shown in ${zone.id}.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Moon.TextMuted,
+                            color = Moon.TextHint,
                         )
                     }
                 }
