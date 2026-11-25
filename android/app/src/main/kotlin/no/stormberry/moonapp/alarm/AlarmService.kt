@@ -24,6 +24,7 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import no.stormberry.moonapp.data.PlaceDisplay
+import no.stormberry.moonapp.data.PlaceStore
 
 /**
  * The words of the alarm notifications and the ring screen (2.0.0, W3). They show on the lock
@@ -34,7 +35,12 @@ import no.stormberry.moonapp.data.PlaceDisplay
 object AlarmTexts {
     fun title(alarm: RingingAlarm): String = "${PlaceDisplay.name(alarm.label)} (${alarm.eventName})"
 
-    fun text(alarm: RingingAlarm): String = "Location: ${PlaceDisplay.placeName(alarm.cityName)}. Tap to dismiss."
+    /**
+     * [RingingAlarm.cityName] is already the words to print (`AlarmService.alarmFor` made them from
+     * the stored place and the saved name), so it is printed as it is, never tested again: a name
+     * the person chose, even "24" or "59.9139, 10.7522", is shown as they typed it.
+     */
+    fun text(alarm: RingingAlarm): String = "Location: ${alarm.cityName}. Tap to dismiss."
 }
 
 /**
@@ -337,12 +343,29 @@ class AlarmService : Service() {
             )
         }
 
-        /** The alarm to ring, from the fire intent's extras, which 1.0.3 already carried. */
-        fun alarmFor(intent: Intent, now: Long): RingingAlarm = RingingAlarm(
+        /**
+         * The saved place's own name when it is typed as coordinates (2.0.0, W5), read again when an
+         * alarm rings, so that a fire intent armed before the place was renamed still shows the
+         * name now. "" when there is none, or when the store cannot be read: ringing never waits
+         * on it.
+         */
+        fun savedTypedName(context: Context): String =
+            runCatching { PlaceStore.typedName(context) }.getOrDefault("")
+
+        /**
+         * The alarm to ring, from the fire intent's extras, which 1.0.3 already carried. The place
+         * extra holds the STORED place of the rule ("Your coordinates" for a place typed as
+         * coordinates, the numbers for a rule or an intent of an older version, a catalogue
+         * place's label). It is turned into the words once, here: a place typed as coordinates is
+         * named [typedName] when it has a name, else "Your coordinates". The result is what the
+         * texts and the ring screen print, as it is: no later step looks at it again, so a name
+         * such as "24" is never mistaken for coordinates.
+         */
+        fun alarmFor(intent: Intent, now: Long, typedName: String = ""): RingingAlarm = RingingAlarm(
             ruleId = intent.getStringExtra(EXTRA_RULE_ID),
             label = PlaceDisplay.name(intent.getStringExtra(EXTRA_LABEL) ?: "Lunar Alarm"),
             eventName = intent.getStringExtra(EXTRA_EVENT) ?: "Moon Event",
-            cityName = PlaceDisplay.placeName(intent.getStringExtra(EXTRA_CITY) ?: "Local"),
+            cityName = PlaceDisplay.placeName(intent.getStringExtra(EXTRA_CITY) ?: "Local", typedName),
             vibrate = intent.getBooleanExtra(EXTRA_VIBRATE, true),
             fireAtMillis = intent.getLongExtra(EXTRA_FIRE_AT, 0L).takeIf { it > 0L } ?: now,
             startedAtMillis = now,
@@ -357,10 +380,22 @@ class AlarmService : Service() {
             .putExtra(EXTRA_FIRE_AT, alarm.fireAtMillis)
             .putExtra(EXTRA_STARTED_AT, alarm.startedAtMillis)
 
-        /** The alarm carried by an intent [putAlarm] filled. */
+        /**
+         * The alarm carried by an intent [putAlarm] filled. Its place and label are already the
+         * words to print ([alarmFor] made them), so they are taken as they are: a second pass would
+         * take a name such as "24" for coordinates.
+         */
         fun alarmFrom(intent: Intent): RingingAlarm {
             val now = System.currentTimeMillis()
-            return alarmFor(intent, now).copy(startedAtMillis = intent.getLongExtra(EXTRA_STARTED_AT, now))
+            return RingingAlarm(
+                ruleId = intent.getStringExtra(EXTRA_RULE_ID),
+                label = intent.getStringExtra(EXTRA_LABEL) ?: "Lunar Alarm",
+                eventName = intent.getStringExtra(EXTRA_EVENT) ?: "Moon Event",
+                cityName = intent.getStringExtra(EXTRA_CITY) ?: "Local",
+                vibrate = intent.getBooleanExtra(EXTRA_VIBRATE, true),
+                fireAtMillis = intent.getLongExtra(EXTRA_FIRE_AT, 0L).takeIf { it > 0L } ?: now,
+                startedAtMillis = intent.getLongExtra(EXTRA_STARTED_AT, now),
+            )
         }
 
         /** The service's start intent for [alarm]. */

@@ -23,12 +23,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import no.stormberry.moonapp.BuildConfig
 import no.stormberry.moonapp.cities.CityAssets
 import no.stormberry.moonapp.cities.CitySearch
+import no.stormberry.moonapp.data.PlaceDisplay
 import no.stormberry.moonapp.lunar.MoonPhase
 
 /**
@@ -37,12 +39,18 @@ import no.stormberry.moonapp.lunar.MoonPhase
  * [zoneId] is a plain IANA id rather than a `ZoneId` because it is written to preferences and
  * an id that no longer resolves must not throw on the way out of the store. It is nullable
  * only in the sense that resolution can fail; the picker itself always supplies one now.
+ *
+ * [name] is the user's own name for a place typed as coordinates ("Bunker", "Home"), 2.0.0, W5:
+ * at most [PlaceDisplay.MAX_NAME_LENGTH] characters, "" for none, and always "" for a catalogue
+ * place. The label stays the coordinate label, which is how a typed place is told from a
+ * catalogue place.
  */
 data class ChosenPlace(
     val label: String,
     val latDeg: Double,
     val lonDeg: Double,
     val zoneId: String?,
+    val name: String = "",
 )
 
 /**
@@ -89,6 +97,8 @@ fun CityPicker(
     onLatTextChange: (String) -> Unit,
     lonText: String,
     onLonTextChange: (String) -> Unit,
+    nameText: String,
+    onNameTextChange: (String) -> Unit,
     onPlaceChosen: (ChosenPlace) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -127,6 +137,8 @@ fun CityPicker(
                 Button(
                     onClick = {
                         onQueryChange("")
+                        // A name typed for coordinates is not carried to the next place (Round 8, M4).
+                        onNameTextChange("")
                         onPlaceChosen(ChosenPlace("${c.name}, ${c.country}", c.lat, c.lon, c.tz))
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -186,10 +198,29 @@ fun CityPicker(
                     colors = moonFieldColours(),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Decimal,
-                        imeAction = ImeAction.Done,
+                        imeAction = ImeAction.Next,
                     ),
                 )
             }
+
+            // The name of a place typed as coordinates (2.0.0, W5): optional, at most 20
+            // characters, never a way to name a catalogue place. The field cuts what is typed;
+            // PlaceDisplay.sanitiseName cleans it again when the place is used.
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = nameText,
+                onValueChange = { onNameTextChange(PlaceDisplay.limitNameInput(it)); coordError = null },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Name (optional)") },
+                placeholder = { Text("For example Home") },
+                colors = moonFieldColours(),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    keyboardType = KeyboardType.Text,
+                    imeAction = ImeAction.Done,
+                ),
+            )
 
             coordError?.let {
                 Spacer(Modifier.height(4.dp))
@@ -215,8 +246,15 @@ fun CityPicker(
                             // rendering in the wrong timezone.
                             val tz = table?.let { CitySearch.nearestTimezone(it, la, lo) }
                             onPlaceChosen(
-                                ChosenPlace(MoonPhase.formatCoordinates(la, lo), la, lo, tz)
+                                ChosenPlace(
+                                    MoonPhase.formatCoordinates(la, lo), la, lo, tz,
+                                    PlaceDisplay.sanitiseName(nameText),
+                                )
                             )
+                            // The name belongs to the place just applied: the next typed place
+                            // starts with none, and the rename dialog is the way to rename (Round 8,
+                            // M4). The coordinate fields are as before.
+                            onNameTextChange("")
                         }
                     }
                 },

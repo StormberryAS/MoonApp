@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,11 +28,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import no.stormberry.labs.carousel.LabsApp
 import no.stormberry.labs.carousel.LabsCarousel
 import no.stormberry.labs.carousel.LabsCarouselColors
+import no.stormberry.moonapp.data.PlaceDisplay
 import no.stormberry.moonapp.data.PlaceStore
 import no.stormberry.moonapp.ui.components.AppFooter
 import no.stormberry.moonapp.ui.components.AppHero
@@ -76,6 +82,10 @@ fun MoonTimesScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var latText by rememberSaveable { mutableStateOf("") }
     var lonText by rememberSaveable { mutableStateOf("") }
+    var nameText by rememberSaveable { mutableStateOf("") }
+    // The rename dialog of a place typed as coordinates (2.0.0, W5).
+    var renaming by rememberSaveable { mutableStateOf(false) }
+    var renameText by rememberSaveable { mutableStateOf("") }
 
     val zone = remember(place.zoneId) { PlaceDay.zoneOf(place.zoneId, ZoneId.systemDefault()) }
 
@@ -84,6 +94,66 @@ fun MoonTimesScreen(
     // Today in the PLACE's zone, not the phone's (1.0.8): with Sydney chosen on a phone in Oslo
     // late in the evening the app opens on Sydney's date, the day the home screen widget shows.
     var date by rememberSaveable { mutableStateOf(PlaceDay.today(zone)) }
+
+    // A place chosen from the catalogue, typed as coordinates, or renamed (2.0.0, W5).
+    val choose: (ChosenPlace) -> Unit = { chosen ->
+        // Showing today for the old place: show today for the new one (PlaceDay).
+        date = PlaceDay.afterPlaceChange(
+            date, zone, PlaceDay.zoneOf(chosen.zoneId, ZoneId.systemDefault()), Instant.now()
+        )
+        PlaceStore.saveLocation(
+            context, chosen.label, chosen.latDeg, chosen.lonDeg, chosen.zoneId, chosen.name
+        )
+        // Every armed alarm is anchored to a location, so moving the location has
+        // to re-arm them or they keep firing on the old one. The old code called
+        // rearmAllAlarms but each stored rule kept its OWN latDeg/lonDeg, so the
+        // call was a no-op for existing rules; App.kt now rewrites them.
+        onPlaceChange(chosen)
+    }
+
+    val isTypedPlace = PlaceDisplay.isTypedPlace(place.label.trim())
+
+    if (renaming) {
+        AlertDialog(
+            onDismissRequest = { renaming = false },
+            // Opaque, as the first-run notice: Moon.Card is 75 per cent opaque (a panel over the
+            // page), and as a dialog's container it let the card behind show through the buttons
+            // (Round 8, M1). The scrim is the platform's dim behind a dialog, the same as there.
+            containerColor = Moon.Surface,
+            titleContentColor = Moon.TextPrimary,
+            textContentColor = Moon.TextSecondary,
+            title = { Text("Name this place") },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = renameText,
+                        onValueChange = { renameText = PlaceDisplay.limitNameInput(it) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Name (optional)") },
+                        placeholder = { Text("For example Home") },
+                        colors = moonFieldColours(),
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Sentences,
+                            imeAction = ImeAction.Done,
+                        ),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        renaming = false
+                        // A blank name takes the name away; the coordinates stay.
+                        choose(place.copy(name = PlaceDisplay.sanitiseName(renameText)))
+                    },
+                ) { Text("Save", color = Moon.Silver) }
+            },
+            dismissButton = {
+                TextButton(onClick = { renaming = false }) { Text("Cancel", color = Moon.Silver) }
+            },
+        )
+    }
     val noon = remember(date) { MoonPhase.noonUtc(date) }
     // The place's zone, not UTC. This is the whole fix for the app disagreeing with
     // moon.stormberry.as: see the KDoc on MoonCalc.times.
@@ -150,8 +220,10 @@ fun MoonTimesScreen(
                     StatRow("Next full moon", lunations.nextFull?.format(dateFmt) ?: "Not found")
 
                     Spacer(Modifier.height(12.dp))
+                    // A place typed as coordinates shows its name, whole, or "Your coordinates"
+                    // when it has none, with the coordinates under it (2.0.0, W5).
                     Text(
-                        place.label,
+                        PlaceDisplay.appPlaceName(place.label, place.name),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Moon.TextPrimary,
                     )
@@ -160,6 +232,11 @@ fun MoonTimesScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = Moon.TextSecondary,
                     )
+                    if (isTypedPlace) {
+                        TextButton(onClick = { renameText = place.name; renaming = true }) {
+                            Text(if (place.name.isEmpty()) "Add a name" else "Rename", color = Moon.Silver)
+                        }
+                    }
                 }
             }
         }
@@ -224,20 +301,9 @@ fun MoonTimesScreen(
                 onLatTextChange = { latText = it },
                 lonText = lonText,
                 onLonTextChange = { lonText = it },
-                onPlaceChosen = { chosen ->
-                    // Showing today for the old place: show today for the new one (PlaceDay).
-                    date = PlaceDay.afterPlaceChange(
-                        date, zone, PlaceDay.zoneOf(chosen.zoneId, ZoneId.systemDefault()), Instant.now()
-                    )
-                    PlaceStore.saveLocation(
-                        context, chosen.label, chosen.latDeg, chosen.lonDeg, chosen.zoneId
-                    )
-                    // Every armed alarm is anchored to a location, so moving the location has
-                    // to re-arm them or they keep firing on the old one. The old code called
-                    // rearmAllAlarms but each stored rule kept its OWN latDeg/lonDeg, so the
-                    // call was a no-op for existing rules; App.kt now rewrites them.
-                    onPlaceChange(chosen)
-                },
+                nameText = nameText,
+                onNameTextChange = { nameText = it },
+                onPlaceChosen = choose,
             )
         }
 

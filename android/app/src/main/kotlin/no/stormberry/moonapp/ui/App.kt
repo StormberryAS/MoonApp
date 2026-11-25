@@ -56,7 +56,7 @@ fun MoonApp(startOnAlarms: Boolean = false, modifier: Modifier = Modifier) {
 
     val saved = remember { PlaceStore.loadLocation(context) }
     var place by remember {
-        mutableStateOf(ChosenPlace(saved.city, saved.lat, saved.lon, saved.tz))
+        mutableStateOf(ChosenPlace(saved.city, saved.lat, saved.lon, saved.tz, saved.name))
     }
     // The Google Play build has no alarms (BuildConfig.PLAY_BUILD is a compile-time constant): one
     // screen, no tab bar, and nothing that reads or writes an alarm rule.

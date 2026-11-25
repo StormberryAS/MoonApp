@@ -139,6 +139,9 @@ class AndroidAlarmSink(context: Context) : AlarmSink {
                 putExtra(AlarmFireReceiver.EXTRA_RULE_ID, planned.rule.id)
                 putExtra(AlarmFireReceiver.EXTRA_LABEL, planned.rule.displayLabel())
                 putExtra(AlarmFireReceiver.EXTRA_EVENT, planned.rule.event.displayName)
+                // The stored place, not the saved name: the ring turns it into words once, with the
+                // name the place has THEN (AlarmService.alarmFor), so a rename needs no re-plan and
+                // a name is never run through the test for coordinates.
                 putExtra(AlarmFireReceiver.EXTRA_CITY, planned.rule.displayCityName())
                 putExtra(AlarmFireReceiver.EXTRA_VIBRATE, planned.rule.vibrate)
                 putExtra(AlarmFireReceiver.EXTRA_FIRE_AT, planned.fireAt.toEpochMilli())

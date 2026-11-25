@@ -123,7 +123,7 @@ object MoonWidgets {
         // Before the alarm is armed: the alarm is delivered to this receiver.
         setEventReceiver(context, true)
         val place = PlaceStore.loadLocation(context)
-        val state = WidgetModel.build(Instant.now(), place.city, place.lat, place.lon, place.tz, ZoneId.systemDefault())
+        val state = WidgetModel.build(Instant.now(), place.city, place.lat, place.lon, place.tz, ZoneId.systemDefault(), place.name)
         val density = context.resources.displayMetrics.density
 
         ids.getValue(MoonWidgetSmall::class.java).takeIf { it.isNotEmpty() }?.let {

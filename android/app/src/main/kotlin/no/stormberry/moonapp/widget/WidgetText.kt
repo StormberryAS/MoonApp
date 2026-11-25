@@ -67,10 +67,13 @@ object WidgetText {
      * is [PlaceDisplay.isTypedPlace], the same test the alarms use, so a place saved by MoonApp
      * 1.0.0 as "59.9139, 10.7522" (no degree signs) is named too. The app screens keep the full
      * label.
+     *
+     * A place typed as coordinates that the user has named (2.0.0, W5) is [typedName], whole: not
+     * cut at a comma, not shortened to a city. [typedName] is ignored for a catalogue place.
      */
-    fun placeName(label: String): String {
+    fun placeName(label: String, typedName: String = ""): String {
         val trimmed = label.trim()
-        if (PlaceDisplay.isTypedPlace(trimmed)) return YOUR_COORDINATES
+        if (PlaceDisplay.isTypedPlace(trimmed)) return PlaceDisplay.widgetTypedName(typedName)
         val city = trimmed.substringBefore(',').trim()
         return city.ifEmpty { trimmed }
     }

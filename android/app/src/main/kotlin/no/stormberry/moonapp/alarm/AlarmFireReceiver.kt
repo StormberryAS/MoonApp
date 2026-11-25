@@ -85,7 +85,7 @@ class AlarmFireReceiver : BroadcastReceiver() {
         }
 
         when (decision) {
-            FireDecision.RING -> ring(context, AlarmService.alarmFor(intent, now))
+            FireDecision.RING -> ring(context, AlarmService.alarmFor(intent, now, AlarmService.savedTypedName(context)))
             FireDecision.EARLY -> Log.w(TAG, "alarm arrived ${armedAt - now} ms early, treating it as a clock jump")
             FireDecision.ALREADY_RUNG -> Log.w(TAG, "this occurrence has rung already; not ringing it twice")
         }

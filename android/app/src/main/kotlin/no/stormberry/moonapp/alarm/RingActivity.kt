@@ -102,7 +102,10 @@ class RingActivity : ComponentActivity() {
             }
             val label = PlaceDisplay.name(ringing?.label ?: intent.getStringExtra("RULE_LABEL") ?: "Lunar Alarm")
             val eventName = ringing?.eventName ?: intent.getStringExtra("EVENT_NAME") ?: "Moon Event"
-            val cityName = PlaceDisplay.placeName(ringing?.cityName ?: intent.getStringExtra("CITY_NAME") ?: "Local")
+            // The place is already the words to print: AlarmService.alarmFor made them once, and
+            // the screen's own intent carries those words (AlarmService.putAlarm). They are printed
+            // as they are, never tested again, so a name such as "24" is never taken for coordinates.
+            val cityName = ringing?.cityName ?: intent.getStringExtra("CITY_NAME") ?: "Local"
 
             // MoonAppTheme, not a bare MaterialTheme, so this screen is set in Inter like the
             // rest of the app. Every colour below is explicit, so the theme's palette changes

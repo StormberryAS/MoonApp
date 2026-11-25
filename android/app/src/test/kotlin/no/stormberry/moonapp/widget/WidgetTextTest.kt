@@ -124,6 +124,56 @@ class WidgetTextTest {
         assertFalse(WidgetText.describeMedium(typed).contains("59"))
     }
 
+    @Test fun `a place typed as coordinates with a name is shown by that name, whole`() {
+        val typed = "59.9139°, 10.7522°"
+        // The name, whole: no cut at a comma, not shortened to a city, nothing added.
+        assertEquals("Bunker", WidgetText.placeName(typed, "Bunker"))
+        assertEquals("Home, sweet home", WidgetText.placeName(typed, "Home, sweet home"))
+        assertEquals("Cabin 2, north", WidgetText.placeName(typed, "  Cabin   2, north "))
+        assertEquals("Oslo, Norway", WidgetText.placeName(typed, "Oslo, Norway"))
+        // No name or a blank name: "Your coordinates", never the numbers.
+        for (name in listOf("", "   ", "\n\t")) {
+            assertEquals(name, "Your coordinates", WidgetText.placeName(typed, name))
+        }
+        // A name is free text (Marcos, 2026-11-19): one that looks like numbers or coordinates is
+        // shown as it was typed.
+        for (name in listOf("24", "59.9139, 10.7522", "Hut 59.9139", "Cabin, north", "59.9139\u00B0")) {
+            assertEquals(name, name, WidgetText.placeName(typed, name))
+            assertEquals(name, name, WidgetText.placeName("59.9139, 10.7522", name))
+        }
+        // The label of 1.0.0 (no degree signs) takes the name too.
+        assertEquals("Bunker", WidgetText.placeName("59.9139, 10.7522", "Bunker"))
+        // A catalogue place has no name of its own: a name is ignored and the city is shown.
+        assertEquals("Oslo", WidgetText.placeName("Oslo, Norway", "Bunker"))
+        assertEquals("Portland", WidgetText.placeName("Portland, Oregon, United States", "Home"))
+    }
+
+    @Test fun `the state and the spoken description carry the name of a named place`() {
+        val now = Instant.parse("2026-10-30T12:00:00Z")
+        val named = WidgetModel.build(now, "59.9139°, 10.7522°", 59.9139, 10.7522, "Europe/Oslo", oslo, "Home, sweet home")
+        assertEquals("Home, sweet home", named.placeLabel)
+        assertTrue(WidgetText.describeSmall(named).startsWith("Home, sweet home: "))
+        assertTrue(WidgetText.describeMedium(named).startsWith("Home, sweet home: "))
+        assertTrue(WidgetText.describeLarge(named).startsWith("Home, sweet home: "))
+        for (text in listOf(WidgetText.describeLarge(named), named.placeLabel)) {
+            assertFalse(text, '°' in text || text.contains("59.9") || text.contains("10.75"))
+        }
+        val unnamed = WidgetModel.build(now, "59.9139°, 10.7522°", 59.9139, 10.7522, "Europe/Oslo", oslo, "")
+        assertEquals("Your coordinates", unnamed.placeLabel)
+        assertTrue(WidgetText.describeMedium(unnamed).startsWith("Your coordinates: "))
+        // A name that looks like numbers is spoken and shown as typed, in every size.
+        for (name in listOf("24", "59.9139, 10.7522", "Hut 59.9139", "Cabin, north")) {
+            val s = WidgetModel.build(now, "59.9139\u00B0, 10.7522\u00B0", 59.9139, 10.7522, "Europe/Oslo", oslo, name)
+            assertEquals(name, s.placeLabel)
+            assertTrue(WidgetText.describeSmall(s).startsWith("$name: "))
+            assertTrue(WidgetText.describeMedium(s).startsWith("$name: "))
+            assertTrue(WidgetText.describeLarge(s).startsWith("$name: "))
+        }
+        // A catalogue place is unchanged, and a leftover name does not reach it.
+        val city = WidgetModel.build(now, "Oslo, Norway", 59.9139, 10.7522, "Europe/Oslo", oslo, "Bunker")
+        assertEquals("Oslo", city.placeLabel)
+    }
+
     @Test fun `percent at both ends`() {
         assertEquals("0%", WidgetText.percent(0))
         assertEquals("78%", WidgetText.percent(78))

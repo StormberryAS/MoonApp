@@ -93,6 +93,7 @@ fun AlarmsRoot(
     if (target != null) {
         RuleEditor(
             rule = target,
+            typedName = defaultPlace.name,
             isNew = isNew,
             onCancel = { editing = null },
             onSave = {
@@ -161,6 +162,7 @@ fun AlarmsRoot(
         items(rules, key = { it.id }) { rule ->
             AlarmRow(
                 rule = rule,
+                typedName = defaultPlace.name,
                 onToggle = { on ->
                     AlarmCapability.saveRule(context, rule.copy(enabled = on))
                     reload()
@@ -172,7 +174,7 @@ fun AlarmsRoot(
 }
 
 @Composable
-private fun AlarmRow(rule: MoonAlarmRule, onToggle: (Boolean) -> Unit, onEdit: () -> Unit) {
+private fun AlarmRow(rule: MoonAlarmRule, typedName: String, onToggle: (Boolean) -> Unit, onEdit: () -> Unit) {
     val fmt = remember { DateTimeFormatter.ofPattern("EEE d MMM, HH:mm") }
     val next = remember(rule) {
         runCatching { OccurrenceEngine.findNextOccurrence(rule) }.getOrNull()
@@ -194,7 +196,7 @@ private fun AlarmRow(rule: MoonAlarmRule, onToggle: (Boolean) -> Unit, onEdit: (
                     style = MaterialTheme.typography.bodyMedium,
                     color = Moon.TextSecondary,
                 )
-                Text(rule.displayCityName(), style = MaterialTheme.typography.bodySmall, color = Moon.TextMuted)
+                Text(rule.displayCityName(typedName), style = MaterialTheme.typography.bodySmall, color = Moon.TextMuted)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     if (!rule.enabled) "Off"
@@ -360,6 +362,7 @@ private fun BannerLine(text: String, action: String, onClick: () -> Unit) {
 @Composable
 private fun RuleEditor(
     rule: MoonAlarmRule,
+    typedName: String,
     isNew: Boolean,
     onCancel: () -> Unit,
     onSave: (MoonAlarmRule) -> Unit,
@@ -500,7 +503,7 @@ private fun RuleEditor(
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        rule.displayCityName(),
+                        rule.displayCityName(typedName),
                         style = MaterialTheme.typography.bodySmall,
                         color = Moon.TextMuted,
                     )

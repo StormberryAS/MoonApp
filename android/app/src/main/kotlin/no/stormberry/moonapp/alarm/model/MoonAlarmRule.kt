@@ -43,6 +43,11 @@ data class MoonAlarmRule(
      * place typed as coordinates, never the numbers, else the place's full name. Rules saved by
      * 1.0.8 and earlier hold the numbers (1.0.0 wrote them without degree signs), so this is
      * applied wherever a rule is shown.
+     *
+     * [typedName] is the user's own name for the saved place when it is typed as coordinates
+     * (2.0.0, W5, [no.stormberry.moonapp.data.PlaceStore.typedName]): a rule at such a place shows
+     * that name, whole, else "Your coordinates". The rule stores no name, so renaming the place
+     * renames it in every alarm.
      */
-    fun displayCityName(): String = PlaceDisplay.placeName(cityName)
+    fun displayCityName(typedName: String = ""): String = PlaceDisplay.placeName(cityName, typedName)
 }

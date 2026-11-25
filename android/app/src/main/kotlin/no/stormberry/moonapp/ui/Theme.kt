@@ -150,6 +150,8 @@ fun moonFieldColours() = OutlinedTextFieldDefaults.colors(
     focusedLabelColor = Moon.Silver,
     unfocusedLabelColor = Moon.TextSecondary,
     cursorColor = Moon.Silver,
+    focusedPlaceholderColor = Moon.TextSecondary,
+    unfocusedPlaceholderColor = Moon.TextSecondary,
     focusedContainerColor = Moon.Surface,
     unfocusedContainerColor = Moon.Surface,
 )

@@ -1,6 +1,7 @@
 package no.stormberry.moonapp.alarm
 
 import no.stormberry.moonapp.alarm.model.MoonAlarmRule
+import no.stormberry.moonapp.data.PlaceDisplay
 import no.stormberry.moonapp.lunar.LunarEvent
 import no.stormberry.moonapp.lunar.MoonPhase
 import org.junit.Assert.assertEquals
@@ -54,7 +55,8 @@ class TypedCoordinatesAlarmTest {
             listOf("ar-EG", "mr", "fa", "bn").map { "%.4f°, %.4f°".format(Locale.forLanguageTag(it), 59.9139, 10.7522) }
         for (city in labels) {
             // Straight from a rule or a fire intent that holds the numbers: the texts still hide them.
-            val raw = RingingAlarm("r1", city, "Moonrise", city, true, 1L, 1L)
+            // AlarmService.alarmFor turns the stored place into words once: PlaceDisplay.placeName.
+            val raw = RingingAlarm("r1", city, "Moonrise", PlaceDisplay.placeName(city), true, 1L, 1L)
             assertEquals("Your coordinates (Moonrise)", AlarmTexts.title(raw))
             assertEquals("Location: Your coordinates. Tap to dismiss.", AlarmTexts.text(raw))
             assertNoNumbers(AlarmTexts.title(raw))
@@ -72,10 +74,88 @@ class TypedCoordinatesAlarmTest {
             assertEquals("Your coordinates", r.displayCityName())
             assertEquals("Location: Your coordinates. Tap to dismiss.", AlarmTexts.text(ringing(r)))
             // Straight from a fire intent armed by an older version.
-            val raw = RingingAlarm("r1", "Moonrise Alert", "Moonrise", city, true, 1L, 1L)
+            val raw = RingingAlarm("r1", "Moonrise Alert", "Moonrise", PlaceDisplay.placeName(city), true, 1L, 1L)
             assertEquals("Location: Your coordinates. Tap to dismiss.", AlarmTexts.text(raw))
             assertEquals("Moonrise Alert (Moonrise)", AlarmTexts.title(raw))
         }
+    }
+
+    @Test fun `an alarm at a named place typed as coordinates shows the name, whole`() {
+        // The rule stores "Your coordinates" (or the numbers of 1.0.8 or 1.0.0); the name of the
+        // saved place is read when the rule is shown, so renaming the place renames it everywhere.
+        for (city in listOf(typed, "59,9139°, 10,7522°", "59.9139, 10.7522", "Your coordinates")) {
+            val r = rule(city)
+            assertEquals("Bunker", r.displayCityName("Bunker"))
+            assertEquals("Home, sweet home", r.displayCityName("Home, sweet home"))
+            assertEquals("Your coordinates", r.displayCityName(""))
+            assertEquals("Your coordinates", r.displayCityName("   "))
+            // A name is free text (Marcos, 2026-11-19): shown as typed, whatever it looks like.
+            assertEquals("24", r.displayCityName("24"))
+            assertEquals("59.9139, 10.7522", r.displayCityName("59.9139, 10.7522"))
+            assertEquals("Hut 59.9139", r.displayCityName("Hut 59.9139"))
+            assertEquals("Cabin, north", r.displayCityName("Cabin, north"))
+            assertEquals("Your coordinates", r.displayCityName())
+        }
+        // The same rule, renamed: no rule is rewritten.
+        val r = rule("Your coordinates")
+        assertEquals("Home", r.displayCityName("Home"))
+        assertEquals("Cabin", r.displayCityName("Cabin"))
+        // The texts that reach the lock screen: the name, never the numbers.
+        val a = ringing(r).copy(cityName = r.displayCityName("Home, sweet home"))
+        assertEquals("Location: Home, sweet home. Tap to dismiss.", AlarmTexts.text(a))
+        assertEquals("Moonrise alarm (Moonrise)", AlarmTexts.title(a))
+        assertNoNumbers(AlarmTexts.text(a))
+        // The texts print the place as it is, with no second pass over a name.
+        assertEquals("Location: Bunker. Tap to dismiss.", AlarmTexts.text(RingingAlarm("r1", "x", "Moonrise", "Bunker", true, 1L, 1L)))
+    }
+
+    @Test fun `a name that looks like numbers is shown as typed in the list, the editor, the notifications and the ring screen`() {
+        for (name in listOf("24", "59.9139, 10.7522", "Hut 59.9139", "Cabin, north")) {
+            for (stored in listOf(typed, "59.9139, 10.7522", "Your coordinates")) {
+                val r = rule(stored)
+                // The alarm list and the editor line.
+                assertEquals(name, r.displayCityName(name))
+                // What the ring builds from the stored place and the saved name (AlarmService.alarmFor),
+                // printed by the notification and the ring screen as it is.
+                val a = RingingAlarm("r1", "Moonrise alarm", "Moonrise", PlaceDisplay.placeName(stored, name), true, 1L, 1L)
+                assertEquals(name, a.cityName)
+                assertEquals("Location: $name. Tap to dismiss.", AlarmTexts.text(a))
+            }
+            // A typed place with no name is "Your coordinates", and a catalogue place is unchanged.
+            assertEquals("Your coordinates", rule(typed).displayCityName(""))
+            assertEquals("Oslo, Norway", rule("Oslo, Norway").displayCityName(name))
+        }
+    }
+
+    @Test fun `a name that looks like coordinates survives every hop from the plan to the ring screen`() {
+        // Marcos, 2026-11-19: a name is free text. The chain: the fire intent carries the stored
+        // place (AndroidAlarmSink), the ring turns it into words once with the saved name
+        // (AlarmService.alarmFor), and the service and ring screen intents carry those words on
+        // (putAlarm, alarmFrom, RingActivity) without a second test. A second pass would turn
+        // "24" or "59.9139, 10.7522" into "Your coordinates".
+        for (name in listOf("24", "59.9139, 10.7522")) {
+            val armed = rule("Your coordinates").displayCityName()
+            val rung = PlaceDisplay.placeName(armed, name)
+            assertEquals(name, rung)
+            assertFalse(PlaceDisplay.YOUR_COORDINATES == rung)
+            assertEquals("Location: $name. Tap to dismiss.", AlarmTexts.text(RingingAlarm("r1", "Moonrise alarm", "Moonrise", rung, true, 1L, 1L)))
+        }
+        val service = source("alarm/AlarmService.kt")
+        val alarmFrom = service.substringAfter("fun alarmFrom(intent: Intent)").substringBefore("\n        }\n")
+        assertFalse(alarmFrom, alarmFrom.contains("placeName") || alarmFrom.contains("alarmFor("))
+        assertFalse(source("alarm/RingActivity.kt").contains("PlaceDisplay.placeName("))
+        assertEquals(1, Regex("""PlaceDisplay\.placeName\(""").findAll(service).count())
+    }
+
+    @Test fun `a catalogue place keeps its full name in an alarm whatever the saved name is`() {
+        val r = rule("Oslo, Norway")
+        assertEquals("Oslo, Norway", r.displayCityName("Bunker"))
+        assertEquals("Bergen", rule("Bergen").displayCityName("Home"))
+    }
+
+    @Test fun `an alarm label the user typed is not replaced by the place name`() {
+        assertEquals("Wake me", rule("Your coordinates", label = "Wake me").displayLabel())
+        assertEquals("Bunker", rule("Your coordinates", label = "Bunker").displayLabel())
     }
 
     @Test fun `the notification wording is unchanged for a catalogue place`() {
@@ -111,9 +191,21 @@ class TypedCoordinatesAlarmTest {
         assertFalse(Regex("""setContent(Title|Text)\(\s*"[^"]*\$\{alarm\.""").containsMatchIn(notifications))
         assertTrue(notifications.contains("AlarmTexts.title(alarm)") && notifications.contains("AlarmTexts.text(alarm)"))
         assertTrue(source("alarm/RingActivity.kt").contains("PlaceDisplay.name("))
-        assertTrue(source("alarm/RingActivity.kt").contains("PlaceDisplay.placeName("))
-        assertTrue(notifications.contains("PlaceDisplay.placeName(alarm.cityName)"))
+        // The ring screen prints the words it is given; it never runs the place test on them.
+        assertFalse(source("alarm/RingActivity.kt").contains("PlaceDisplay.placeName("))
+        // The place is turned into words once, when the ring is built from the intent; the texts and
+        // the ring screen print it as it is, so a name is never run through the test for coordinates.
         assertTrue(notifications.contains("PlaceDisplay.placeName(intent.getStringExtra(EXTRA_CITY)"))
+        assertFalse(notifications.contains("PlaceDisplay.placeName(alarm.cityName)"))
+        assertTrue(notifications.contains("Location: \${alarm.cityName}."))
+        assertTrue(source("alarm/RingActivity.kt").contains("val cityName = ringing?.cityName ?: intent.getStringExtra(\"CITY_NAME\") ?: \"Local\"\n"))
+        // W5: the fire intent carries the stored place; the saved place's name is read when it rings.
+        assertTrue(source("alarm/AndroidAlarmSink.kt").contains("planned.rule.displayCityName()"))
+        assertFalse(source("alarm/AndroidAlarmSink.kt").contains("savedTypedName"))
+        assertTrue(notifications.contains("typedName)"))
+        assertTrue(source("alarm/AlarmFireReceiver.kt").contains("AlarmService.savedTypedName(context)"))
+        assertTrue(source("ui/AlarmsScreen.kt").contains("rule.displayCityName(typedName)"))
+        assertFalse(source("ui/AlarmsScreen.kt").contains("displayCityName()"))
         // A new rule and a moved rule never store the numbers.
         assertTrue(source("ui/AlarmsScreen.kt").contains("cityName = PlaceDisplay.placeName(defaultPlace.label)"))
         assertTrue(source("ui/App.kt").contains("cityName = PlaceDisplay.placeName(chosen.label)"))
