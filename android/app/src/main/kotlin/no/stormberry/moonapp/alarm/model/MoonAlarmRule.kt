@@ -1,5 +1,6 @@
 package no.stormberry.moonapp.alarm.model
 
+import no.stormberry.moonapp.data.PlaceDisplay
 import no.stormberry.moonapp.lunar.LunarEvent
 
 /**
@@ -30,4 +31,18 @@ data class MoonAlarmRule(
     val lonDeg: Double = 10.7522,
     val enabled: Boolean = true,
     val vibrate: Boolean = true
-)
+) {
+    /**
+     * The rule's name as anyone may see it (2.0.0, W3): [PlaceDisplay.YOUR_COORDINATES] if the
+     * name is the app's coordinate label, else the name. The stored rule is not rewritten.
+     */
+    fun displayLabel(): String = PlaceDisplay.name(label)
+
+    /**
+     * The rule's place as anyone may see it (2.0.0, W3): [PlaceDisplay.YOUR_COORDINATES] for a
+     * place typed as coordinates, never the numbers, else the place's full name. Rules saved by
+     * 1.0.8 and earlier hold the numbers (1.0.0 wrote them without degree signs), so this is
+     * applied wherever a rule is shown.
+     */
+    fun displayCityName(): String = PlaceDisplay.placeName(cityName)
+}

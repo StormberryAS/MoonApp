@@ -137,9 +137,9 @@ class AndroidAlarmSink(context: Context) : AlarmSink {
                     data = "moonapp://$guardPath".toUri()
                 }
                 putExtra(AlarmFireReceiver.EXTRA_RULE_ID, planned.rule.id)
-                putExtra(AlarmFireReceiver.EXTRA_LABEL, planned.rule.label)
+                putExtra(AlarmFireReceiver.EXTRA_LABEL, planned.rule.displayLabel())
                 putExtra(AlarmFireReceiver.EXTRA_EVENT, planned.rule.event.displayName)
-                putExtra(AlarmFireReceiver.EXTRA_CITY, planned.rule.cityName)
+                putExtra(AlarmFireReceiver.EXTRA_CITY, planned.rule.displayCityName())
                 putExtra(AlarmFireReceiver.EXTRA_VIBRATE, planned.rule.vibrate)
                 putExtra(AlarmFireReceiver.EXTRA_FIRE_AT, planned.fireAt.toEpochMilli())
             }

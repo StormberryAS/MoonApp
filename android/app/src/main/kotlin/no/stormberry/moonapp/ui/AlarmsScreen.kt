@@ -47,6 +47,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import no.stormberry.moonapp.alarm.AlarmCapability
 import no.stormberry.moonapp.alarm.OccurrenceEngine
 import no.stormberry.moonapp.alarm.model.MoonAlarmRule
+import no.stormberry.moonapp.data.PlaceDisplay
 import no.stormberry.moonapp.lunar.LunarEvent
 import java.time.Instant
 import java.time.ZoneId
@@ -133,7 +134,7 @@ fun AlarmsRoot(
                         label = "Moonrise alarm",
                         event = LunarEvent.MOONRISE,
                         offsetMinutes = 0,
-                        cityName = defaultPlace.label,
+                        cityName = PlaceDisplay.placeName(defaultPlace.label),
                         latDeg = defaultPlace.latDeg,
                         lonDeg = defaultPlace.lonDeg,
                     )
@@ -187,13 +188,13 @@ private fun AlarmRow(rule: MoonAlarmRule, onToggle: (Boolean) -> Unit, onEdit: (
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(rule.label, style = MaterialTheme.typography.titleMedium, color = Moon.TextPrimary)
+                Text(rule.displayLabel(), style = MaterialTheme.typography.titleMedium, color = Moon.TextPrimary)
                 Text(
                     "${rule.event.displayName} ${offsetLabel(rule.offsetMinutes)}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = Moon.TextSecondary,
                 )
-                Text(rule.cityName, style = MaterialTheme.typography.bodySmall, color = Moon.TextMuted)
+                Text(rule.displayCityName(), style = MaterialTheme.typography.bodySmall, color = Moon.TextMuted)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     if (!rule.enabled) "Off"
@@ -365,7 +366,7 @@ private fun RuleEditor(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var label by remember(rule.id) { mutableStateOf(rule.label) }
+    var label by remember(rule.id) { mutableStateOf(rule.displayLabel()) }
     var event by remember(rule.id) { mutableStateOf(rule.event) }
     var offsetText by remember(rule.id) { mutableStateOf(rule.offsetMinutes.toString()) }
     var vibrate by remember(rule.id) { mutableStateOf(rule.vibrate) }
@@ -499,7 +500,7 @@ private fun RuleEditor(
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        rule.cityName,
+                        rule.displayCityName(),
                         style = MaterialTheme.typography.bodySmall,
                         color = Moon.TextMuted,
                     )

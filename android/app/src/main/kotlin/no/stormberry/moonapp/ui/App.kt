@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import no.stormberry.moonapp.BuildConfig
 import no.stormberry.moonapp.alarm.AlarmCapability
+import no.stormberry.moonapp.data.PlaceDisplay
 import no.stormberry.moonapp.data.PlaceStore
 import no.stormberry.moonapp.widget.MoonWidgets
 
@@ -80,7 +81,7 @@ fun MoonApp(startOnAlarms: Boolean = false, modifier: Modifier = Modifier) {
                             AlarmCapability.saveRule(
                                 context,
                                 rule.copy(
-                                    cityName = chosen.label,
+                                    cityName = PlaceDisplay.placeName(chosen.label),
                                     latDeg = chosen.latDeg,
                                     lonDeg = chosen.lonDeg,
                                 ),

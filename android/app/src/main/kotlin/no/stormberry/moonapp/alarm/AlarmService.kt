@@ -23,6 +23,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import no.stormberry.moonapp.data.PlaceDisplay
+
+/**
+ * The words of the alarm notifications and the ring screen (2.0.0, W3). They show on the lock
+ * screen, so a place typed as coordinates is "Your coordinates" there, never the numbers: the
+ * label and the place pass through [PlaceDisplay.name] here, whatever an older fire intent or a
+ * rule saved by 1.0.8 carries.
+ */
+object AlarmTexts {
+    fun title(alarm: RingingAlarm): String = "${PlaceDisplay.name(alarm.label)} (${alarm.eventName})"
+
+    fun text(alarm: RingingAlarm): String = "Location: ${PlaceDisplay.placeName(alarm.cityName)}. Tap to dismiss."
+}
 
 /**
  * What is ringing now, as far as the ring screen and MainActivity need to know (1.0.4).
@@ -327,9 +340,9 @@ class AlarmService : Service() {
         /** The alarm to ring, from the fire intent's extras, which 1.0.3 already carried. */
         fun alarmFor(intent: Intent, now: Long): RingingAlarm = RingingAlarm(
             ruleId = intent.getStringExtra(EXTRA_RULE_ID),
-            label = intent.getStringExtra(EXTRA_LABEL) ?: "Lunar Alarm",
+            label = PlaceDisplay.name(intent.getStringExtra(EXTRA_LABEL) ?: "Lunar Alarm"),
             eventName = intent.getStringExtra(EXTRA_EVENT) ?: "Moon Event",
-            cityName = intent.getStringExtra(EXTRA_CITY) ?: "Local",
+            cityName = PlaceDisplay.placeName(intent.getStringExtra(EXTRA_CITY) ?: "Local"),
             vibrate = intent.getBooleanExtra(EXTRA_VIBRATE, true),
             fireAtMillis = intent.getLongExtra(EXTRA_FIRE_AT, 0L).takeIf { it > 0L } ?: now,
             startedAtMillis = now,
@@ -392,8 +405,8 @@ class AlarmService : Service() {
             // unlocked one it shows a heads-up notification, which is the correct behaviour.
             val ring = ringScreenIntent(context, alarm, backup = false)
             return NotificationCompat.Builder(context, CHANNEL_ID)
-                .setContentTitle("${alarm.label} (${alarm.eventName})")
-                .setContentText("Location: ${alarm.cityName}. Tap to dismiss.")
+                .setContentTitle(AlarmTexts.title(alarm))
+                .setContentText(AlarmTexts.text(alarm))
                 .setSmallIcon(no.stormberry.moonapp.R.drawable.ic_stat_moon)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -420,8 +433,8 @@ class AlarmService : Service() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             val builder = NotificationCompat.Builder(context, CHANNEL_BACKUP)
-                .setContentTitle("${alarm.label} (${alarm.eventName})")
-                .setContentText("Location: ${alarm.cityName}. Tap to dismiss.")
+                .setContentTitle(AlarmTexts.title(alarm))
+                .setContentText(AlarmTexts.text(alarm))
                 .setSmallIcon(no.stormberry.moonapp.R.drawable.ic_stat_moon)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)

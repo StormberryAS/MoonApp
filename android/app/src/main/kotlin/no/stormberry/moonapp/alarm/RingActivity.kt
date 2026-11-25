@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import no.stormberry.moonapp.data.PlaceDisplay
 import no.stormberry.moonapp.ui.MoonAppTheme
 
 /**
@@ -99,9 +100,9 @@ class RingActivity : ComponentActivity() {
                     finish()
                 }
             }
-            val label = ringing?.label ?: intent.getStringExtra("RULE_LABEL") ?: "Lunar Alarm"
+            val label = PlaceDisplay.name(ringing?.label ?: intent.getStringExtra("RULE_LABEL") ?: "Lunar Alarm")
             val eventName = ringing?.eventName ?: intent.getStringExtra("EVENT_NAME") ?: "Moon Event"
-            val cityName = ringing?.cityName ?: intent.getStringExtra("CITY_NAME") ?: "Local"
+            val cityName = PlaceDisplay.placeName(ringing?.cityName ?: intent.getStringExtra("CITY_NAME") ?: "Local")
 
             // MoonAppTheme, not a bare MaterialTheme, so this screen is set in Inter like the
             // rest of the app. Every colour below is explicit, so the theme's palette changes

@@ -79,6 +79,24 @@ class WidgetTextTest {
         assertEquals("Area 51", WidgetText.placeName("Area 51, Nevada"))
     }
 
+    /**
+     * MoonApp 1.0.0 wrote a typed place as "%.4f, %.4f", with no degree signs (1.0.1 added them),
+     * so a place saved then and never changed still has that label. The widget uses the same
+     * test as the alarms (PlaceDisplay.isTypedPlace) and must not show "59.9139" for it.
+     */
+    @Test fun `a place saved by 1_0_0 without degree signs is shown as your coordinates`() {
+        for (label in listOf("59.9139, 10.7522", "-33.8688, 151.2093", "59,9139, 10,7522", " 0.0000, -0.1000 ")) {
+            assertEquals(label, "Your coordinates", WidgetText.placeName(label))
+        }
+        val now = Instant.parse("2026-10-30T12:00:00Z")
+        val old = WidgetModel.build(now, "59.9139, 10.7522", 59.9139, 10.7522, "Europe/Oslo", oslo)
+        assertEquals("Your coordinates", old.placeLabel)
+        assertFalse(WidgetText.describeLarge(old).contains("59.9"))
+        // Names with a letter are places, whatever digits they hold.
+        assertEquals("Area 51", WidgetText.placeName("Area 51, Nevada"))
+        assertEquals("Oslo", WidgetText.placeName("Oslo, Norway"))
+    }
+
     @Test fun `every catalogue place keeps a name and is never taken for coordinates`() {
         val tsv = generateSequence(File("").absoluteFile) { it.parentFile }
             .map { File(it, "data/cities.tsv") }

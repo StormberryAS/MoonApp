@@ -1,5 +1,6 @@
 package no.stormberry.moonapp.widget
 
+import no.stormberry.moonapp.data.PlaceDisplay
 import no.stormberry.moonapp.lunar.LunarDayKind
 import no.stormberry.moonapp.lunar.MoonPhase
 import java.time.Instant
@@ -44,17 +45,7 @@ object WidgetText {
     const val SEPARATOR = " · "
 
     /** The name of a place the user typed as coordinates; the widgets never show the numbers. */
-    const val YOUR_COORDINATES = "Your coordinates"
-
-    /**
-     * Whether [label] is the app's own coordinate label, "59.9139°, 10.7522°"
-     * ([MoonPhase.formatCoordinates]). That label is written in the phone's language at the time
-     * the place was typed, so its digits, decimal sign and minus sign vary: "59,9139°" in
-     * Norwegian, Arabic-Indic digits and the Arabic decimal sign in Arabic, Devanagari digits in
-     * Marathi. What never varies is the degree sign, which no catalogue name has, and the absence
-     * of any letter.
-     */
-    private fun isCoordinateLabel(label: String): Boolean = '°' in label && label.none { it.isLetter() }
+    const val YOUR_COORDINATES = PlaceDisplay.YOUR_COORDINATES
 
     private val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.UK)
     private val SHORT_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM", Locale.UK)
@@ -72,12 +63,14 @@ object WidgetText {
      * The place as the widgets name it (2.0.0, Marcos 2026-11-18): the city only, so a catalogue
      * label "Oslo, Norway" becomes "Oslo" and "Portland, Oregon, United States" becomes
      * "Portland". A label without a comma is kept; the label is trimmed. A place typed as
-     * coordinates is [YOUR_COORDINATES], never the numbers, which would show on a home screen.
-     * The app screens keep the full label.
+     * coordinates is [YOUR_COORDINATES], never the numbers, which would show on a home screen: that
+     * is [PlaceDisplay.isTypedPlace], the same test the alarms use, so a place saved by MoonApp
+     * 1.0.0 as "59.9139, 10.7522" (no degree signs) is named too. The app screens keep the full
+     * label.
      */
     fun placeName(label: String): String {
         val trimmed = label.trim()
-        if (isCoordinateLabel(trimmed)) return YOUR_COORDINATES
+        if (PlaceDisplay.isTypedPlace(trimmed)) return YOUR_COORDINATES
         val city = trimmed.substringBefore(',').trim()
         return city.ifEmpty { trimmed }
     }
