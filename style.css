@@ -149,6 +149,32 @@ body {
   gap: var(--sp-md);
 }
 
+/* The Twinlit line, first in the header (30 November 2026): MoonApp 2.0.0 is the last update of
+   the Android app; this web app stays. position: relative keeps it above the header glow. */
+.twinlit-notice {
+  position: relative;
+  max-width: 680px;
+  margin: 0 auto var(--sp-lg);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+.twinlit-notice a {
+  color: var(--accent-silver);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color var(--t-fast);
+}
+
+.twinlit-notice a:hover { color: var(--text-primary); }
+
+.twinlit-notice a:focus-visible {
+  outline: 2px solid var(--accent-teal);
+  outline-offset: 2px;
+}
+
 /* Moon icon — slow drift instead of spin */
 .moon-icon {
   width: 80px;

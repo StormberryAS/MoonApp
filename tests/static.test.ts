@@ -31,6 +31,23 @@ test('page text: no en or em dashes, no double hyphens, no exclamation marks; la
   assert.match(page, /<html lang="en">/);
 });
 
+// MoonApp 2.0.0 is the last update of the Android app, and Twinlit went live on 2026-11-30. The page
+// is not retired: the line speaks of the Android app only, in the same words, link and place as on
+// sun.stormberry.as (the first child of the site header). Like the app's footer line
+// (LastUpdateNoticeTest), it names Twinlit, links only to https://twinlit.stormberry.as in the same
+// tab, gives no date and promises nothing beyond sun and moon times and alarms in one app.
+test('Twinlit notice: the first line in the header, the approved wording, the web home as its only link', () => {
+  const body = page.slice(page.indexOf('<body>') + '<body>'.length).replace(/<!--[\s\S]*?-->/g, '');
+  const m = defined(body.match(/<header class="site-header">\s*<p class="twinlit-notice">([\s\S]*?)<\/p>/), 'the notice as the first child of the header');
+  const html = defined(m[1], 'the notice');
+  const text = html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  assert.equal(text, 'MoonApp 2.0.0 is the last update of the Android app. Twinlit puts sun and moon times and alarms in one Android app: twinlit.stormberry.as');
+  assert.deepEqual([...html.matchAll(/<a\b[^>]*>/g)].map((a) => a[0]), ['<a href="https://twinlit.stormberry.as">'], 'one plain link, same tab');
+  assert.doesNotMatch(text, /\b20\d\d\b/, 'no year');
+  for (const word of ['soon', 'will', 'play.google', 'zapstore.dev', 'no.stormberry.twinlit']) assert.ok(!text.toLowerCase().includes(word), `the notice does not say ${word}`);
+  assert.equal(page.split('class="twinlit-notice"').length, 2, 'the notice is on the page once');
+});
+
 test('the page loads the three classic scripts in the 90d11dd order, each stamped', () => {
   const scripts = [...page.matchAll(/<script\b[^>]*>/g)].map((m) => m[0]).filter((s) => !/type="application\/ld\+json"/.test(s));
   assert.deepEqual(scripts.map((s) => s.replace(/\?v=[0-9a-f]{8}/, '?v=STAMP')), [
