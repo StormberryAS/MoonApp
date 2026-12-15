@@ -363,22 +363,23 @@ val copyCityData by tasks.registering(Copy::class) {
     duplicatesStrategy = DuplicatesStrategy.FAIL
 }
 
-// LICENSE travels inside the APK and the Play bundle (assets/legal/LICENSE), as Twinlit's NOTICE
-// does: the BSD 2-Clause licence of SunCalc asks for its copyright lines and disclaimer in the
+// NOTICE travels inside the APK and the Play bundle (assets/legal/NOTICE), as SunApp's and Twinlit's
+// do: the BSD 2-Clause licence of SunCalc asks for its copyright lines and disclaimer in the
 // materials of a binary distribution, and a Play download never sees the repository (decision
-// D20, Marcos, 2026-11-21). Copied at build time from the repository file, so the two cannot
+// D20, Marcos, 2026-11-21). The notices moved out of LICENSE into NOTICE so that licence scanners
+// detect the MIT licence. Copied at build time from the repository file, so the two cannot
 // drift; LicenceAssetTest holds the copy to it.
-val copyLicence by tasks.registering(Copy::class) {
-    description = "Copies the repository's LICENSE into app assets (assets/legal/LICENSE)."
+val copyNotice by tasks.registering(Copy::class) {
+    description = "Copies the repository's NOTICE into app assets (assets/legal/NOTICE)."
     group = "build"
     from(rootProject.file("..")) {
-        include("LICENSE")
+        include("NOTICE")
     }
     into(cityAssetsDir.map { it.dir("legal") })
     duplicatesStrategy = DuplicatesStrategy.FAIL
 }
 
-tasks.named("preBuild") { dependsOn(copyCityData, copyLicence) }
+tasks.named("preBuild") { dependsOn(copyCityData, copyNotice) }
 
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)

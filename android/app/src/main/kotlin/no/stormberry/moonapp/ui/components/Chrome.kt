@@ -65,7 +65,7 @@ import no.stormberry.moonapp.ui.Moon
  * 2026-10-23, with three changes to the first draft: the hero keeps the web's short tagline, the
  * credits are named in the footer itself, and the permissions line is back. Since 1.0.6 the
  * credits are only the projects and data the app's function is built on (SunCalc, GeoNames,
- * Kartverket); the icons, the typeface and the languages and libraries are in LICENSE and README.
+ * Kartverket); the icons, the typeface and the languages and libraries are in NOTICE and README.
  */
 
 /**

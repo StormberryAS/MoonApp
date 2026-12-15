@@ -108,7 +108,7 @@ class FooterLinksTest {
     }
 
     @Test fun iconsLanguagesPlatformLibrariesAndTheTypefaceAreNotInTheFooter() {
-        // Marcos, 2026-10-24: these are credited in LICENSE and README only. Any link to one of
+        // Marcos, 2026-10-24: these are credited in NOTICE and README only. Any link to one of
         // them in the footer is the excess he removed.
         val notInTheFooter = listOf(
             "lucide", "rsms.me", "openfontlicense", "kotlinlang", "developer.android.com",

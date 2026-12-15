@@ -29,7 +29,7 @@ Inter is licensed under the SIL Open Font License 1.1, which has no Reserved
 Font Name, so a modified version may keep the name. Each instance keeps the
 copyright, licence and licence URL records (name IDs 0, 13 and 14) of the
 source, which is how the OFL travels inside the APK. The repository-level
-notice is in NOTICE (LICENSE in MoonApp).
+notice is in NOTICE.
 """
 import hashlib
 import os

@@ -169,7 +169,7 @@ The app and the website credit on screen only the projects and data the moon cal
 [GeoNames](https://www.geonames.org/) and [Kartverket](https://www.kartverket.no/) (CC BY 4.0).
 The footer texts of the two are the same, word for word; `tests/static.test.ts` reads the app's wording from the
 Kotlin source and fails if either side is edited alone.
-Everything else the project uses is credited here and in [LICENSE](LICENSE), which carries the notices:
+Everything else the project uses is credited here and in [NOTICE](NOTICE), which carries the notices:
 
 | Part | Used for | Licence |
 |---|---|---|

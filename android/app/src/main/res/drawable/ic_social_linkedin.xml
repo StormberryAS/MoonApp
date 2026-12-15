@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   LinkedIn, from the icon row of CheckLink's footer (CheckLink/index.html), so the two apps carry the
-  same marks. The path is Lucide's (https://lucide.dev, ISC licence; see LICENSE).
+  same marks. The path is Lucide's (https://lucide.dev, ISC licence; see NOTICE).
   Drawn in white and tinted by the caller, so the colour is the app's.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"

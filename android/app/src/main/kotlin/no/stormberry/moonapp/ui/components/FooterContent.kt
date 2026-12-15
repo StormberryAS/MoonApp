@@ -27,7 +27,7 @@ object FooterLinks {
     // Credits: only the third-party projects and data the app's function is built on, each with
     // where it comes from and the licence it comes under (Marcos, 2026-10-24: the footer credits
     // repos like SunCalc, not icons, programming languages, platform libraries or the typeface).
-    // Those stay in LICENSE and README: the Inter typeface, the Lucide LinkedIn and GitHub icons,
+    // Those stay in NOTICE and README: the Inter typeface, the Lucide LinkedIn and GitHub icons,
     // Kotlin, Android Jetpack and Google's Java desugaring library.
     const val SUNCALC = "https://github.com/mourner/suncalc"
     const val SUNCALC_LICENCE = "https://github.com/mourner/suncalc/blob/master/LICENSE"
