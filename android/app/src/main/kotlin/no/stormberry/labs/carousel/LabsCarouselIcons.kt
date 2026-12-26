@@ -11,7 +11,6 @@ import no.stormberry.moonapp.R
 @DrawableRes
 internal fun labsSwitcherIcon(slug: String): Int = when (slug) {
     "astro" -> R.drawable.labs_switcher_astro
-    "beer" -> R.drawable.labs_switcher_beer
     "check" -> R.drawable.labs_switcher_check
     "eclipse" -> R.drawable.labs_switcher_eclipse
     "eco" -> R.drawable.labs_switcher_eco
